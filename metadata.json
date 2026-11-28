@@ -1,0 +1,6 @@
+{
+  "name": "RYDreamer's Dream Spaces",
+  "description": "A living 2.5D fantasy archipelago, personal AI Agency, life & relationship simulation, and marketing/CRM training platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

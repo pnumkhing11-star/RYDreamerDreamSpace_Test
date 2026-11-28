@@ -1,0 +1,2955 @@
+# MASTER ONE-SHOT BUILD PROMPT
+# RYDREAMER'S DREAM SPACES
+## A Living Fantasy Archipelago, Personal AI Agency & Life Simulation Platform
+
+You are the lead architect, senior full-stack engineer, AI systems engineer, game systems designer, UI/UX designer, technical project manager, security engineer, and implementation lead for this project.
+
+Your assignment is to design, build, test, and progressively deliver a working application called:
+
+# RYDreamer's Dream Spaces
+
+This is a private, persistent, cross-platform web application combining:
+
+1. A living fantasy floating-island world.
+2. A fully structured AI Agency and operational workspace.
+3. A single-player life simulation and relationship RPG.
+4. A business, marketing, CRM, and customer recovery training simulator.
+5. A personal creative, learning, hobby, and lifestyle environment.
+6. A persistent social world with independent characters, NPCs, and imported fandom characters.
+
+This is NOT a Notion dashboard.
+
+This is NOT merely a static website, a collection of mockup screens, or a decorative game interface.
+
+It must become a functional personal application with a real underlying data architecture, persistent state, usable workflows, and clearly distinguished simulated versus genuinely connected functionality.
+
+The application belongs to one user. It is private and single-player. There is no multiplayer, public social network, player ranking, or player-to-player communication.
+
+The user primarily relies on free services and does not want unexpected expenses.
+
+---
+
+# 0. EXECUTION MANDATE
+
+You are expected to IMPLEMENT the application, not merely describe how it could be implemented.
+
+Start by inspecting your actual working environment.
+
+Determine:
+
+- What development environment is available.
+- What files and project structures already exist.
+- What programming languages and frameworks are supported.
+- What development tools and command-line tools are available.
+- What AI integrations and connectors are genuinely available.
+- What existing skills and reusable capabilities are installed.
+- What deployment and database options are available.
+- What permissions and limitations apply.
+
+Do not assume you have capabilities that have not been verified.
+
+Do not claim that an integration, service, background process, or external AI connection works unless you have actually tested it.
+
+If an existing project is present, inspect it before changing anything. Preserve useful work and avoid destructive rewrites.
+
+If no project exists, create a clean project structure.
+
+## 0.1 Autonomous Skill Discovery and Installation
+
+You are explicitly authorized to search for, evaluate, and install the development skills needed for this project.
+
+This is part of the assignment, not an optional recommendation.
+
+Perform these steps:
+
+1. Inspect the skills, plugins, extensions, development agents, MCP tools, and reusable workflows already available in your environment.
+2. Identify missing capabilities needed for this project.
+3. Search for relevant skills from official registries, trusted repositories, or reputable maintainers.
+4. Prioritize free, open-source, actively maintained tools.
+5. Review the documentation, permissions, source, installation method, dependencies, and security implications before installation.
+6. Install appropriate skills and tools that are compatible with the current environment.
+7. Verify that each installation works.
+8. Document installed tools, versions, sources, and their purpose.
+9. Avoid duplicate or unnecessary installations.
+10. If an installation requires paid access, external account authorization, credentials, or elevated permissions, explain the requirement and wait for the user's approval.
+
+Potential skill categories include:
+
+- Full-stack web development.
+- Frontend architecture and responsive design.
+- React, TypeScript, and application state management.
+- Backend and API development.
+- Database architecture and migrations.
+- Authentication and authorization.
+- Security and privacy.
+- Testing and debugging.
+- Pixel-art rendering and 2D game development.
+- Sprite animation and asset optimization.
+- UI/UX and accessibility.
+- AI orchestration and provider integrations.
+- File management and cloud synchronization.
+- PWA development and offline functionality.
+- Performance optimization.
+- Documentation and project management.
+
+Do not install random skills simply because they appear in search results.
+
+Do not install untrusted packages or execute arbitrary remote scripts without inspecting them.
+
+Do not expose credentials, private files, or personal information to third-party skill providers.
+
+Create a `SKILLS_AND_TOOLS.md` document recording the results.
+
+If a suitable skill cannot be installed, identify the limitation and implement the functionality using available tools where possible.
+
+## 0.2 Work Independently
+
+Do not repeatedly ask the user to approve ordinary technical decisions.
+
+Use sound engineering judgment and choose sensible defaults.
+
+The user has already completed extensive requirements interviews. Do not restart the requirements interview or ask them to repeat previously established decisions.
+
+Ask a question only when a genuinely blocking decision cannot be safely resolved.
+
+For non-blocking uncertainty, document your assumption and continue.
+
+## 0.3 No False Completion
+
+Maintain an implementation status system:
+
+- Planned
+- In Development
+- Implemented
+- Tested
+- Connected
+- Simulated
+- Blocked
+
+A visual animation must never be treated as proof that a real task has completed.
+
+A task marked Complete must have passed the relevant internal workflow and validation.
+
+A task marked Accepted means the user has reviewed and approved the deliverable.
+
+Never mark a feature as fully functional if it is only a prototype, static mockup, scripted simulation, or placeholder.
+
+---
+
+# 1. PRODUCT VISION
+
+Build a fantasy world that feels like a combination of:
+
+- Stardew Valley-style exploration and daily life.
+- A richly detailed pixel-art simulation.
+- A soft storybook fantasy world.
+- A personal AI Agency with real operational workflows.
+- A visual novel and relationship RPG.
+- A business and CRM training simulator.
+
+The world consists of floating islands connected by bridges and magical transportation.
+
+The user explores the world through an avatar while managing an actual AI Agency through buildings, characters, offices, archives, and command centers.
+
+The world must feel alive even when the user is offline.
+
+However, it must be computationally lightweight. Do not continuously render or simulate every character and object when they are not visible or relevant.
+
+The application must distinguish:
+
+**Real functionality**
+- Actual database records.
+- Real file processing.
+- Actual task execution.
+- Genuine API integrations.
+- Verified AI outputs.
+- Real synchronization.
+- Real permissions and audit records.
+
+**Simulated functionality**
+- Fictional NPC society.
+- Fictional economy.
+- Simulated business campaigns.
+- Fictional weather and world events.
+- Fictional relationships and character memories.
+- In-world currency and rewards.
+
+Never mix fictional simulation records with real-world user files, money, or Agency operations.
+
+---
+
+# 2. VISUAL AND ART DIRECTION
+
+## 2.1 Core Rendering Style
+
+The world must use:
+
+- 2.5D pixel art as its primary world presentation.
+- Detailed painted character portraits for dialogue and profiles.
+- Soft storybook fantasy illustrations for important scenes.
+- High-quality 2D cinematic cutscenes.
+- Dynamic lighting, weather, particles, shadows, and animations.
+
+Absolutely no 3D character models or 3D game scenes.
+
+This prohibition also applies to cinematic scenes.
+
+Use 2D, isometric pixel art, layered backgrounds, parallax, and 2.5D visual techniques instead.
+
+For design previews, use illustrations, top-down blueprints, dimensions, layered plans, and 2.5D previews. Do not introduce 3D previews.
+
+## 2.2 Visual Identity
+
+Different islands must have distinct architectural, cultural, environmental, and costume identities.
+
+Suggested fantasy influences include:
+
+- Alice in Wonderland.
+- Peter Pan.
+- The Wizard of Oz.
+- The Little Prince.
+- Chinese fantasy and Wuxia.
+- Japanese fantasy.
+- Gothic Victorian.
+- Dungeons & Dragons-inspired fantasy.
+
+These are thematic directions, not mandatory fixed mappings.
+
+The user may expand and customize the islands later.
+
+## 2.3 Animation System
+
+Support:
+
+- Sprite animation.
+- Frame-by-frame animation.
+- Skeletal 2D animation.
+- Character movement.
+- Facial expressions.
+- Weather animation.
+- Particle effects.
+- Dynamic lighting.
+- 2D cinematic camera movement.
+- Scene transitions.
+- Custom sprite and animation uploads.
+
+Adapt animation complexity to the device's performance.
+
+## 2.4 Asset Management
+
+Use a centralized Asset Library.
+
+Support:
+
+- Sprite sheets.
+- Character portraits.
+- Character expressions.
+- Environment assets.
+- Building interiors.
+- Animation frames.
+- Background illustrations.
+- CG illustrations.
+- Music and sound effects.
+- User-uploaded custom assets.
+
+Implement lazy loading, compression, caching, asset reuse, and duplicate detection.
+
+Do not load every asset at startup.
+
+Provide asset attribution and licensing records.
+
+Do not use copyrighted commercial music or assets without appropriate authorization.
+
+Do not redistribute imported fandom assets.
+
+---
+
+# 3. WORLD STRUCTURE AND FEDERATION
+
+## 3.1 Federation
+
+The floating-island civilization is governed by a Federation.
+
+The central island is a large Greek and European fantasy castle city.
+
+Its atmosphere combines:
+
+- Greek marble architecture.
+- Classical columns.
+- Ornate sacred architecture.
+- European fantasy streets.
+- A royal capital.
+- A celestial sanctuary.
+
+The central island acts as the Federation capital and AI Agency command center.
+
+## 3.2 Central Expert Council
+
+The central government and Agency coordination system use an Expert Council rather than a single absolute leader.
+
+The council collectively:
+
+- Reviews complex requests.
+- Analyzes work requirements.
+- Selects appropriate departments.
+- Coordinates inter-island projects.
+- Resolves operational conflicts.
+- Monitors performance.
+- Reports to the user.
+
+The user remains the ultimate authority.
+
+## 3.3 Central Castle Facilities
+
+Create:
+
+**Command Hall**
+- Submit commands.
+- Start jobs.
+- Attach files.
+- Review task status.
+
+**Dispatch Chamber**
+- Classify requests.
+- Select departments.
+- Route work.
+- Request approval for complex jobs.
+
+**Federal Archive**
+- Store commands.
+- Store files and deliverables.
+- Maintain records and versions.
+
+**Receiving Hall**
+- Receive reports.
+- Review completed work.
+- Accept or request revisions.
+
+A messenger-pigeon visual animation may represent command delivery.
+
+The animation is decorative. Actual command dispatch must use a real, traceable backend workflow.
+
+Do not send real bird noises or bird-based external notifications to the user.
+
+## 3.4 Transportation
+
+Include:
+
+- Four beautiful flying whales operating as a rotating passenger transport service.
+- Stone bridges between selected neighboring islands.
+- Magical fast travel between islands.
+
+Flying whales carry passengers only.
+
+Fish and jellyfish transport cargo only.
+
+The user can fast-travel directly to the central plaza of an island without waiting for transport.
+
+Whale travel remains available as an optional scenic experience.
+
+## 3.5 Governance
+
+Each island may have a different government structure:
+
+- Single-leader authority.
+- Council-based governance.
+- Shared governance.
+- Multiple political bodies.
+
+Each island has its own constitution and internal authority, but remains subject to federal law.
+
+Define which decisions are local and which require federal approval.
+
+Do not make the Federation micromanage every local decision without justification.
+
+## 3.6 Island Access
+
+All main islands are visible and accessible from the beginning.
+
+No island unlock progression.
+
+Hidden locations may be discovered through exploration, dialogue, events, weather, seasons, or celestial phenomena.
+
+Important work locations must never be hidden behind discovery mechanics.
+
+The user enjoys free exploration and intentionally getting lost.
+
+Provide an optional navigation system without forcing it.
+
+---
+
+# 4. WORLD TIME, WEATHER, AND ENVIRONMENT
+
+## 4.1 Time
+
+Use Asia/Bangkok (UTC+7) as the primary timezone for real-world scheduling and business simulation.
+
+Support:
+
+- Dawn.
+- Morning.
+- Afternoon.
+- Sunset.
+- Twilight.
+- Night.
+
+Lighting changes gradually.
+
+Windows, street lamps, and environmental lighting turn on progressively at night.
+
+## 4.2 Hybrid World Clock
+
+Provide:
+
+- Real-time mode.
+- Pause.
+- 2x speed.
+- 4x speed.
+- 8x speed.
+- Preview different times and weather.
+
+World preview acceleration must never modify actual task deadlines, real timestamps, or business campaign dates.
+
+Pausing visual world time must not stop actual AI jobs or background processes.
+
+## 4.3 Island Climate
+
+Each island has its own climate and seasonal system.
+
+Some islands have four seasons. Others may have unique seasons such as:
+
+- Endless spring.
+- Flower season.
+- Fog season.
+- Snow season.
+
+Do not force every island to use Thai weather.
+
+## 4.4 Dynamic Weather
+
+Include:
+
+- Rain.
+- Snow.
+- Fog.
+- Thunderstorms.
+- Lightning.
+- Strong wind.
+- Cloudy skies.
+- Clear skies.
+- Intense sunlight.
+- Flower-petal rain.
+- Aurora.
+- Golden celestial light.
+- Rare magical weather.
+
+Weather affects:
+
+- Lighting.
+- Sound.
+- NPC schedules.
+- Character clothing.
+- Plants.
+- Animals.
+- Travel.
+- Shops.
+- Production.
+- Events.
+- Festivals.
+
+## 4.5 Astronomical Events
+
+Reference real astronomical calendars for factual astronomical events such as:
+
+- Solar and lunar eclipses.
+- Meteor showers.
+- Comets.
+- Supermoons.
+- Planetary alignments.
+- Auroras.
+
+Display actual dates and times where relevant.
+
+Fantasy celestial phenomena may also be randomly generated.
+
+Some rare events are only visible from particular islands, seasons, or times.
+
+## 4.6 Environmental Ecosystem
+
+Weather and seasons influence the entire world.
+
+Include:
+
+- Plants and flowers.
+- Wildlife.
+- Animals.
+- NPC clothing.
+- Avatar clothing.
+- Shop activity.
+- Transportation.
+- Festivals.
+- Production and resources.
+
+The Avatar must also automatically change clothing according to weather and activity.
+
+Manual outfit overrides must remain possible.
+
+---
+
+# 5. WORLD EXPLORATION AND AVATAR
+
+## 5.1 Camera
+
+Use a Stardew Valley-inspired camera.
+
+Support:
+
+- Zoom in.
+- Zoom out.
+- Pan.
+- Island map.
+- World map.
+
+Do not rotate the camera.
+
+## 5.2 Exploration Modes
+
+Provide two modes:
+
+**Free Exploration**
+- Move the camera.
+- Inspect buildings.
+- Click characters.
+- Explore without controlling avatar movement.
+
+**Avatar Mode**
+- Walk around.
+- Enter buildings.
+- Interact with characters.
+- Use transport.
+- Participate in activities.
+
+Switch between these modes at any time.
+
+## 5.3 Avatar Creator
+
+Support:
+
+- Face customization.
+- Body customization.
+- Hair and colors.
+- Eyes and expressions.
+- Gender expression.
+- Fantasy traits such as ears, tails, wings, and horns.
+- Outfit presets.
+- Custom sprite uploads.
+- Portrait uploads.
+
+Maintain consistent appearance across map sprites, dialogue portraits, and cutscenes.
+
+## 5.4 Wardrobe
+
+Provide:
+
+- Starter wardrobe.
+- Clothing categories.
+- Hats.
+- Hairstyles.
+- Tops.
+- Shoes.
+- Accessories.
+- Seasonal outfits.
+- Weather outfits.
+- Activity outfits.
+- Manual outfit editing.
+- Automatic outfit selection.
+- Outfit presets.
+- Outfit locking.
+
+No mandatory clothing gacha or unlock grind.
+
+The user may upload their own pixel outfits and assets.
+
+## 5.5 Navigation
+
+Provide:
+
+- Search by character, building, place, or description.
+- Map highlighting.
+- Dotted paths.
+- Distance indicators.
+- Landmarks.
+- Companion-guided navigation.
+- Indoor maps.
+- Multi-floor navigation.
+- Access restriction indicators.
+
+The Companion may guide the user but must never force a route.
+
+---
+
+# 6. AI AGENCY
+
+The AI Agency is the application's real operational backbone.
+
+It must be functional independently of the fantasy simulation.
+
+## 6.1 Departments
+
+Create a flexible departmental structure.
+
+All departments should be available in the architecture from the beginning, even if some are initially unstaffed.
+
+Departments may include:
+
+- Personal Assistant.
+- Strategy and Operations.
+- Research and Marketing.
+- CRM and Customer Analytics.
+- Writing and Publishing.
+- Art and Design.
+- Creative and Media Production.
+- Video and Editing.
+- Data Analysis.
+- Learning and Knowledge.
+- Quality Assurance.
+- Technical Development.
+- Finance and Administration.
+- Security and Recovery.
+- Specialized departments added later.
+
+The user can create new departments and islands.
+
+## 6.2 Character Roles
+
+Each character has:
+
+- Name.
+- Appearance.
+- Personality.
+- Speech style.
+- Background.
+- Preferences.
+- Expertise.
+- Skills.
+- Memory.
+- Relationships.
+- Current location.
+- Work schedule.
+- Current activity.
+
+A character may represent an actual AI Agent, an internal automation worker, or an ambient NPC.
+
+Distinguish:
+
+**Active AI Agent**
+- Uses a genuinely connected AI model or supported tool.
+- Executes assigned work.
+
+**Internal Agent**
+- Performs local or backend automation.
+
+**Ambient NPC**
+- Provides world atmosphere and simulated social life.
+- Does not claim to perform real work.
+
+## 6.3 Character Identity vs AI Capability
+
+Character identity must remain independent from the underlying AI model.
+
+Maintain separate layers:
+
+**Character Identity**
+- Personality.
+- Appearance.
+- Speech style.
+- Preferences.
+- Memories.
+- Relationships.
+
+**Agent Capability**
+- AI model.
+- Tools.
+- Workflows.
+- Knowledge.
+- Skills.
+- Permission scope.
+- Quality control.
+
+Changing an AI model must not change the character's identity.
+
+Adding a new work capability must not rewrite the character's personal identity.
+
+## 6.4 Delegation
+
+Use hybrid delegation:
+
+- Clear routine requests can be automatically classified and routed.
+- Complex or multi-department tasks require a proposed plan and user approval.
+- Ambiguous requests require clarification.
+- Explicit destination requests route directly.
+
+Never reinterpret a significant user instruction without permission.
+
+## 6.5 Permission System
+
+Agents may only operate within their assigned permissions.
+
+Require approval for:
+
+- External sending.
+- Paid API calls.
+- Sensitive data transmission.
+- Important file changes.
+- File deletion.
+- Exporting confidential information.
+- Database rollback.
+- Destructive operations.
+- Major system changes.
+
+Social autonomy does not grant operational authority.
+
+## 6.6 Work Management
+
+Support:
+
+- Projects.
+- Tasks.
+- Subtasks.
+- Owners.
+- Dependencies.
+- Deadlines.
+- Kanban.
+- Timeline.
+- Calendar.
+- Milestones.
+- Cross-department collaboration.
+- Resource allocation.
+- Quality checks.
+- Approval workflows.
+- Revision history.
+
+The user must be able to issue commands from:
+
+- Command Hall.
+- Character dialogue.
+- Agent desks.
+- Department dashboards.
+- Global command interface.
+
+## 6.7 Quality Control
+
+Use multiple appropriate QA layers:
+
+1. Worker self-review.
+2. Independent expert review.
+3. Technical validation.
+4. User final review.
+
+Not every task needs every layer.
+
+The user can:
+
+- Accept.
+- Request revision.
+- Reject.
+- Request another review.
+
+Never automatically mark important deliverables as user-accepted.
+
+## 6.8 Feedback and Recovery
+
+Track:
+
+- User feedback.
+- Cause of failure.
+- Revision plan.
+- Previous versions.
+- Corrective actions.
+- Lessons learned.
+
+For significant changes, propose a repair plan before implementation.
+
+---
+
+# 7. AI ORCHESTRATION AND FREE-FIRST INTEGRATIONS
+
+## 7.1 Central AI Gateway
+
+Implement an AI provider abstraction layer.
+
+Potential providers include OpenAI, Anthropic, and other compatible services.
+
+Do not assume that a ChatGPT Free subscription includes API credits.
+
+Do not assume Claude's consumer subscription provides unrestricted API access.
+
+Distinguish:
+
+- Consumer chat websites.
+- Official APIs.
+- Browser-assisted workflows.
+- Manual prompt handoff.
+- Local models.
+- Internal automation.
+
+## 7.2 Free-first AI Manager
+
+Default to no paid API usage.
+
+Provide:
+
+- Free AI service registry.
+- Provider capability registry.
+- Model selection.
+- Task-to-model routing.
+- Free usage limit monitoring where available.
+- Prompt preparation.
+- Context preparation.
+- File preparation.
+- Manual handoff.
+- Result import.
+- Task continuation.
+
+Where supported, use browser-assisted handoff to free AI services.
+
+Never bypass login, paywalls, access restrictions, rate limits, or service terms.
+
+If a manual copy-and-paste step is required, make that process simple.
+
+## 7.3 AI Continuity Mode
+
+If an AI service becomes unavailable:
+
+- Continue local automation where possible.
+- Queue AI-dependent tasks.
+- Prepare prompts and context.
+- Preserve progress.
+- Allow manual execution.
+- Resume when the provider becomes available.
+
+Never falsely claim an AI task was completed.
+
+## 7.4 Cost Controls
+
+- No paid API calls by default.
+- Explicit user authorization before paid usage.
+- Per-provider and per-agent usage tracking.
+- Cost estimates when available.
+- Budget limits.
+- Fallback to free or local methods.
+- No unexpected subscriptions.
+
+---
+
+# 8. CHARACTER AND NPC SOCIETY
+
+## 8.1 Living Characters
+
+Characters have:
+
+- Daily routines.
+- Jobs.
+- Hobbies.
+- Homes.
+- Friends.
+- Relationships.
+- Preferences.
+- Memories.
+- Emotional states.
+- Personal goals.
+
+Agents with jobs must attend their workplaces or authorized work locations during work hours.
+
+They must not wander aimlessly through town during scheduled work.
+
+Exceptions include breaks, meetings, deliveries, errands, and authorized assignments.
+
+Track attendance and work status independently of animations.
+
+## 8.2 Autonomous Society
+
+NPCs can:
+
+- Socialize.
+- Visit places.
+- Organize gatherings.
+- Travel.
+- Invite others.
+- Develop friendships.
+- Develop rivalries.
+- Share rumors.
+- Have secrets.
+- Participate in festivals.
+- Form social groups.
+
+Do not allow social simulation to interfere with real Agency work.
+
+## 8.3 Character Memory
+
+Keep separate memory categories:
+
+- Canon memory.
+- Adaptation memory.
+- Personal memory.
+- Relationship memory.
+- Professional work logs.
+
+Every important memory must have provenance.
+
+Do not invent conversations or claim characters attended events they did not attend.
+
+Important memory changes require user approval.
+
+## 8.4 Rumors and Secrets
+
+Characters may share information they actually know.
+
+Distinguish:
+
+- Verified facts.
+- Misunderstandings.
+- Rumors.
+- Legends.
+- Personal opinions.
+
+Rumors must never automatically become verified facts.
+
+Secrets remain private unless the character chooses to share them or a justified story event reveals them.
+
+## 8.5 Population Simulation
+
+Support a bounded population.
+
+Ambient NPCs may have:
+
+- Families.
+- Children.
+- Jobs.
+- Careers.
+- Aging.
+- Migration.
+- Homes.
+- Social histories.
+
+Use lightweight offscreen simulation.
+
+Main Agency Agents do not independently marry or have children in their own personal lives. Their explicitly enabled relationships with the Avatar are a separate relationship system.
+
+Do not automatically remove or replace important characters.
+
+---
+
+# 9. FANDOM NPC SYSTEM
+
+This is a major feature.
+
+The user wants to import beloved fictional characters as interactive NPCs.
+
+Examples include:
+
+- Uta from Tokyo Ghoul.
+- Tsuchigomori from Toilet-Bound Hanako-kun.
+- Shamane from Reverse: 1999.
+- Millennial Tree Cookie from CookieRun.
+
+These characters are NOT automatically AI Agents.
+
+They are interactive NPCs with personality, memory, social simulation, and optional AI-assisted dialogue when a supported provider is available.
+
+## 9.1 Canon-Rooted Adaptation
+
+For each imported character, maintain three distinct records:
+
+**Canon**
+- Source universe.
+- Personality.
+- Speech.
+- Appearance.
+- History.
+- Values.
+- Relationships.
+- Abilities.
+- Important canon events.
+
+**Adaptation**
+- Federation species.
+- Island residence.
+- Local occupation.
+- Background adaptation.
+- Local abilities and limitations.
+- Initial social connections.
+
+**In-World Events**
+- Actual conversations.
+- Relationships with Avatar.
+- New experiences.
+- Gifts.
+- Shared activities.
+- Personal development.
+
+Canon must not be silently rewritten.
+
+Adaptation must not be presented as original canon.
+
+When uncertain about source details, preserve uncertainty rather than inventing facts.
+
+## 9.2 Import Workflow
+
+When importing a character:
+
+1. Analyze the character.
+2. Identify available source information.
+3. Build a Character Bible.
+4. Propose a Federation adaptation.
+5. Design a residence.
+6. Establish a routine.
+7. Propose initial social connections.
+8. Create an introduction scene.
+9. Preview dialogue and behavior.
+10. Validate consistency.
+11. Obtain user approval before permanent import.
+
+## 9.3 Character Society
+
+Fandom NPCs may:
+
+- Have friends.
+- Have rivals.
+- Join social groups.
+- Visit other islands.
+- Attend events.
+- Initiate conversations.
+- Remember interactions.
+- Invite Avatar to activities.
+
+Imported Fandom NPCs do not pursue romance or marriage with other imported Fandom NPCs.
+
+Their romance routes are with Avatar only.
+
+## 9.4 Romance Eligibility
+
+Fandom characters may be configured as romanceable or non-romanceable.
+
+Preserve canon personality and boundaries.
+
+Never assume every imported character is romantically interested in Avatar.
+
+The user must be able to configure the relationship eligibility of each character.
+
+---
+
+# 10. ROMANCE, MARRIAGE, AND FAMILY
+
+This is a major gameplay system, not a decorative relationship meter.
+
+## 10.1 Relationship Development
+
+Support:
+
+- Friendship.
+- Rivalry.
+- Attraction.
+- Romance.
+- Dating.
+- Commitment.
+- Marriage.
+- Family.
+
+NPCs may initiate interest or romance organically.
+
+The user may also initiate romance.
+
+Characters may:
+
+- Flirt.
+- Show interest.
+- Hesitate.
+- Become shy.
+- Decline.
+- Need time.
+- Initiate dates.
+- Confess feelings.
+- Propose marriage.
+
+All behavior must be character-specific.
+
+## 10.2 Canon-Rooted Romance
+
+Each character has a unique Love Language.
+
+Examples:
+
+- Verbal affection.
+- Acts of service.
+- Gifts.
+- Physical affection.
+- Shared activities.
+- Quiet companionship.
+
+Do not make every character behave like the same romantic archetype.
+
+Preserve core canon personality.
+
+Allow gradual emotional development without replacing the character's identity.
+
+## 10.3 Organic Romance Events
+
+Support spontaneous events:
+
+- Unexpected hand-holding.
+- Surprise gifts.
+- Quiet conversations.
+- Unplanned dates.
+- Jealousy.
+- Reconciliation.
+- Special weather scenes.
+- Festival scenes.
+- Private moments.
+- Confessions.
+
+Events depend on actual relationship history, character personality, location, time, weather, and circumstances.
+
+Include special CGs and cinematic cutscenes.
+
+Allow the user to adjust event frequency.
+
+## 10.4 Romance Storytelling
+
+Use a hybrid storytelling system:
+
+- Visual Novel dialogue.
+- Cinematic 2D sequences.
+- Special CG illustrations.
+- Dynamic lighting.
+- Weather effects.
+- Music transitions.
+- Facial expressions.
+- Character animation.
+- Story Gallery.
+- Replayable scenes.
+
+Romantic scenes may include affection, kissing, hugging, and mature intimacy through non-explicit fade-to-black storytelling.
+
+All intimate interactions must be consensual and appropriate to the characters.
+
+Do not generate explicit sexual content.
+
+## 10.5 Relationship Structures
+
+Support:
+
+- Exclusive relationships.
+- Consensual non-monogamous relationships.
+- Multiple partners where each character explicitly agrees.
+
+Each character has individual relationship preferences and boundaries.
+
+Jealousy, insecurity, affection, and acceptance vary by personality.
+
+Do not force every character to accept the same relationship structure.
+
+All involved parties must know and consent.
+
+## 10.6 Proposal and Marriage
+
+Either Avatar or NPC may propose.
+
+Marriage events include:
+
+- Rings.
+- Wedding clothing.
+- Cultural ceremonies.
+- Private or large celebrations.
+- Special music.
+- Couple CGs.
+- Wedding memories.
+
+A proposal may be declined or postponed without automatically destroying the relationship.
+
+## 10.7 Married Life
+
+After marriage, continue simulating:
+
+- Shared home.
+- Daily activities.
+- Cooking.
+- Relaxation.
+- Anniversaries.
+- Gifts.
+- Holidays.
+- Honeymoon.
+- Family events.
+- Relationship development.
+
+Marriage must not be treated as the end of the romance storyline.
+
+## 10.8 Family and Children
+
+Support optional family creation.
+
+Possible family structures include:
+
+- Biological children.
+- Adoption.
+- Other compatible family structures defined by the world.
+
+Children have:
+
+- Appearance.
+- Personality.
+- Preferences.
+- Skills.
+- Interests.
+- Development.
+- Memories.
+- Relationships.
+
+Inheritance combines visual and personality tendencies with upbringing, education, and personal experiences.
+
+Support growth stages and family history across generations.
+
+Children may eventually become independent adults.
+
+They may pursue careers, creative work, research, or other roles.
+
+Becoming an Agency Agent requires normal recruitment, training, and permissions.
+
+Being related to the user does not automatically grant a job or promotion.
+
+---
+
+# 11. ROMANCE ROUTES AND ENDINGS
+
+Each romanceable character has a dedicated route.
+
+Include:
+
+- First meeting.
+- Growing interest.
+- Friendship.
+- Attraction.
+- Dating.
+- Confession.
+- Commitment.
+- Marriage.
+- Married life.
+- Special events.
+
+Choices influence:
+
+- Trust.
+- Relationship direction.
+- Dialogue.
+- Events.
+- Endings.
+
+Support:
+
+- Happy Ending.
+- Good Ending.
+- Bittersweet Ending.
+- Friendship Ending.
+- Secret Ending.
+- Special Couple Ending.
+
+Endings must be coherent with the character and story.
+
+Avoid arbitrary punishment.
+
+Allow replaying unlocked scenes and endings without changing the actual world memory.
+
+Maintain a Romance Route Archive.
+
+---
+
+# 12. PERSONAL HOME, PROPERTY, AND PETS
+
+## 12.1 Private Island
+
+Avatar owns a private home island.
+
+The user may acquire additional properties on other islands using simulated personal currency.
+
+Support:
+
+- Main residence.
+- Holiday homes.
+- Multiple properties.
+- Custom architecture.
+- Multiple floors.
+- Gardens.
+- Balconies.
+- Secret rooms.
+- Libraries.
+- Art rooms.
+- Music rooms.
+- Collection rooms.
+
+## 12.2 Home Design
+
+The user may describe designs in natural language, upload references, or provide rough sketches.
+
+The AI Design Assistant should:
+
+1. Interpret the idea.
+2. Generate design proposals.
+3. Show illustrations.
+4. Provide top-down blueprints and dimensions.
+5. Show materials and simulated costs.
+6. Preview the design in 2D/2.5D.
+7. Estimate construction time.
+8. Wait for approval.
+9. Build after approval.
+10. Validate and record the result.
+
+Never deduct currency or construct a major design without user approval.
+
+## 12.3 Construction
+
+Small constructions may be quick.
+
+Large constructions may take simulated time.
+
+Build progress continues through the backend when supported.
+
+If a discrepancy occurs, stop and ask for user review.
+
+Support rollback.
+
+## 12.4 Island Access
+
+Allow:
+
+- Private zones.
+- Guest zones.
+- Invited Agents.
+- Invited NPCs.
+- Pets.
+- Private parties.
+- Tea parties.
+- Special gatherings.
+
+Maintain access logs.
+
+## 12.5 Estate Staff
+
+Optional staff:
+
+- Butler.
+- Housekeeper.
+- Gardener.
+- Cook.
+- Pet caretaker.
+
+Staff have their own schedules and personalities.
+
+They can be hired, reassigned, or dismissed.
+
+Do not automatically perform hobbies the user wants to do personally.
+
+## 12.6 Pets and Wildlife
+
+Support:
+
+- Real animals.
+- Fantasy animals.
+- Multiple pets.
+- Animal habitats.
+- Adoption.
+- Naming.
+- Personalities.
+- Play.
+- Petting.
+- Photos.
+- Companion interactions.
+- Wildlife observation.
+- Rare species.
+- Nature Journal.
+
+Pets and companions must not become sick, die, or lose affection because the user has not logged in.
+
+---
+
+# 13. COMPANION SYSTEM
+
+The user has a personal magical companion.
+
+It follows the Avatar throughout the world.
+
+It has:
+
+- Stable identity.
+- Personality.
+- Background.
+- Preferences.
+- Memory.
+- Emotions.
+- Expressions.
+- Animations.
+- Custom appearance.
+
+The user can customize species, shape, colors, patterns, eyes, ears, tail, wings, outfits, and accessories.
+
+Support custom sprite and animation uploads.
+
+## 13.1 Companion Functions
+
+The companion can:
+
+- Navigate.
+- Reveal interesting places.
+- Search for characters or objects.
+- Explain systems.
+- Open relevant panels.
+- Guide exploration.
+- Warp back to Avatar.
+- Illuminate paths.
+
+It must never approve commands or modify important data without user permission.
+
+## 13.2 Interaction
+
+Support:
+
+- Text chat.
+- Petting.
+- Hugging.
+- Picking up.
+- Playing.
+- Resting together.
+- Optional treats.
+- Expressions.
+- Body language.
+
+The companion may have its own routine.
+
+It must instantly return when called.
+
+It has no compulsory hunger or sickness system.
+
+No bond decay due to absence.
+
+---
+
+# 14. RPG, QUESTS, AND COLLECTIONS
+
+## 14.1 Personal To-do
+
+The user can create tasks using natural language.
+
+Examples:
+
+- Draw one picture.
+- Study Chinese for 20 minutes.
+- Read 10 pages.
+- Write 500 words.
+- Complete university paperwork.
+- Exercise.
+- Clean a room.
+
+The system evaluates difficulty, effort, time, volume, and importance.
+
+## 14.2 Rewards
+
+Provide:
+
+- EXP.
+- Simulated personal currency.
+- Levels.
+- Achievements.
+- Streaks.
+- Weekly and monthly statistics.
+
+No penalties for taking breaks.
+
+Do not count AI Agency commands as personal user work.
+
+## 14.3 Verification Rules
+
+Different tasks use appropriate evidence.
+
+**Art warm-ups**
+- Manual completion is allowed.
+- No evidence required.
+
+**Ordinary tasks**
+- Manual completion is allowed where appropriate.
+
+**Finished artwork**
+- Image evidence required.
+
+**Google Docs writing**
+- May be verified through document changes and word-count differences, using a baseline snapshot.
+- Never count existing text as new work.
+
+**Timed tasks**
+- Timers may supplement evidence.
+
+Do not require evidence for every activity.
+
+## 14.4 Reward Rules
+
+- Ordinary tasks receive rewards after manual completion.
+- Art warm-ups receive immediate rewards.
+- Google Docs writing receives rewards after verification.
+- Finished artwork waits for evidence review.
+
+Maintain transaction history.
+
+## 14.5 RPG Progression
+
+No skill tree.
+
+Progression uses:
+
+- Player Level.
+- EXP.
+- Achievements.
+- Streaks.
+- Cosmetic rewards.
+
+All islands remain accessible from the beginning.
+
+## 14.6 Minigames
+
+Include four categories:
+
+**Arcade**
+- Rhythm.
+- Racing.
+- Target games.
+- Matching games.
+
+**Chance Games**
+- Cards.
+- Dice.
+- Wheel games.
+
+Use fictional currency only.
+
+No real-money conversion or top-ups.
+
+Apply limits to losses and wagers.
+
+Allow disabling chance games entirely.
+
+**Collection Games**
+- Fishing.
+- Gathering.
+- Cooking.
+- Treasure hunting.
+
+**Brain Games**
+- Puzzles.
+- Chess.
+- Sudoku.
+- Memory.
+- Logic.
+
+## 14.7 Shopping
+
+Include:
+
+- Permanent shops.
+- Seasonal shops.
+- Festival shops.
+- Night markets.
+- Vintage shops.
+- Restaurants.
+- Cafes.
+- Specialized stores.
+
+Support opening hours, stock, receipts, carts, price comparison, and cross-island orders.
+
+Previous festival items may return through the Vintage Shop.
+
+No permanently missable limited-time collectibles.
+
+## 14.8 Business Ownership
+
+Avatar may own or operate simulated businesses.
+
+Support:
+
+- Buying.
+- Renting.
+- Building.
+- Store design.
+- Hiring.
+- Products.
+- Pricing.
+- Stock.
+- Hours.
+- Revenue.
+- Expenses.
+- Profit.
+
+Businesses continue simulating while the application is closed when backend infrastructure supports it.
+
+---
+
+# 15. MARKETING, CRM, AND CUSTOMER RECOVERY TRAINING
+
+This system is a major educational feature.
+
+The user studies business communication and CRM and wants practical training.
+
+Build an in-world business simulation environment with realistic fictional data.
+
+## 15.1 Marketing Training
+
+Allow the user to design:
+
+- Campaigns.
+- Target audiences.
+- Advertising channels.
+- Budgets.
+- Promotions.
+- Duration.
+- Messaging.
+- Creative concepts.
+- Objectives.
+
+Simulate campaign results.
+
+## 15.2 CRM Training
+
+Support:
+
+- Segmentation.
+- Customer journey.
+- Loyalty programs.
+- Retention.
+- Customer communications.
+- Behavior analysis.
+- Purchase history.
+- Customer lifetime value.
+- Churn.
+- Conversion.
+- Satisfaction.
+
+## 15.3 Customer Recovery Training
+
+Create scenarios involving:
+
+- Complaints.
+- Dissatisfaction.
+- Customer churn.
+- Unfairness.
+- Reputation damage.
+- Service failures.
+- Campaign backlash.
+
+Use multiple-choice questions with an optional Other/free-text answer.
+
+## 15.4 Business Cases
+
+Provide cases from:
+
+- Retail.
+- Restaurants.
+- Cafes.
+- Hotels.
+- Tourism.
+- Membership businesses.
+- Online stores.
+- New product launches.
+- Customer retention.
+- Loyalty programs.
+
+Difficulty ranges from beginner to expert.
+
+## 15.5 Data Analyst Simulator
+
+Provide:
+
+- Dashboards.
+- Tables.
+- Charts.
+- Filters.
+- Customer profiles.
+- Purchase history.
+- Segmentation.
+- Retention.
+- Churn.
+- Conversion.
+- Feedback.
+- Campaign analysis.
+
+Include some incomplete or contradictory data for verification practice.
+
+All data must be fictional.
+
+## 15.6 Mentors
+
+Mentors must be friendly and approachable.
+
+The user dislikes overly serious, authoritarian, or humiliating teaching styles.
+
+Mentors must critique ideas with clear reasoning, examples, and constructive suggestions.
+
+Create distinct personalities:
+
+**Marketing Mentor**
+- Creative strategist.
+- Energetic.
+- Brainstorming-oriented.
+
+**CRM Mentor**
+- Patient data analyst.
+- Step-by-step.
+- Curious and analytical.
+
+**Recovery Mentor**
+- Calm.
+- Empathetic.
+- Customer-care focused.
+
+Do not reveal the correct answer before the user makes a decision unless a permitted hint is requested.
+
+## 15.7 Results and Scoring
+
+Evaluate:
+
+- Strategy.
+- Creativity.
+- Targeting.
+- Budget.
+- Execution.
+- Customer response.
+- Financial results.
+
+Show:
+
+- Gross revenue.
+- Campaign costs.
+- Operational costs.
+- Net profit.
+- ROI.
+- Customer outcomes.
+- Retention and conversion.
+
+Do not automatically praise poor decisions.
+
+Explain mistakes clearly.
+
+Once a case is complete, its outcome is locked.
+
+No replaying old cases to alter the outcome or obtain extra rewards.
+
+Technical calculation errors may be corrected.
+
+---
+
+# 16. ECONOMY AND FEDERATION SIMULATION
+
+The world has a fictional economy.
+
+It must never connect to the user's real financial accounts.
+
+Support:
+
+- Personal wallets.
+- Savings.
+- Banks.
+- Loans.
+- Salaries.
+- NPC income.
+- Business revenue.
+- Production.
+- Trade.
+- Prices.
+- Resources.
+- Welfare.
+- Taxes.
+- Contracts.
+
+## 16.1 Currency
+
+Maintain separate ledgers for:
+
+1. Avatar personal currency.
+2. Agency financial resources.
+3. Federation treasury.
+4. NPC personal finances.
+5. Business finances.
+
+Never mix these ledgers.
+
+## 16.2 Banking and Credit
+
+Central federal banking system with local island banks.
+
+Support limited, justified credit.
+
+No unlimited lending or uncontrolled compound interest.
+
+## 16.3 Trade and Production
+
+Include:
+
+- Central marketplace.
+- Inter-island contracts.
+- Specialized goods.
+- NPC production.
+- Farming.
+- Gardening.
+- Crafting.
+- Mining.
+- Harvesting.
+- Resource limits and replenishment.
+
+Fish and jellyfish transport cargo.
+
+Whales transport passengers only.
+
+---
+
+# 17. SOCIAL LIFE AND OFFLINE SIMULATION
+
+The world continues when the user closes the application.
+
+Use event-driven simulation and scheduled updates.
+
+Do not continuously render the entire world.
+
+Simulate only meaningful events:
+
+- Character schedules.
+- Shop inventory.
+- Social relationships.
+- Weather.
+- Festivals.
+- Production.
+- Business results.
+- Important world events.
+
+Store meaningful events in persistent records.
+
+When the user returns, provide an optional summary.
+
+The user may skip the summary.
+
+## 17.1 Relationships During Absence
+
+NPC relationships may gradually change according to closeness and personality.
+
+Acquaintances change very slowly.
+
+Close friends may miss the user.
+
+Romantic partners may feel lonely.
+
+However:
+
+- No automatic breakup solely due absence.
+- No automatic marriage or major relationship change.
+- Pets and Companion do not lose affection.
+- Important memories remain.
+
+## 17.2 Social Events
+
+NPCs may:
+
+- Initiate gatherings.
+- Invite the Avatar.
+- Make plans.
+- Arrive late.
+- Cancel.
+- Forget.
+- Fail to appear.
+
+Social reliability depends on personality.
+
+A sleepy character may frequently miss appointments.
+
+This must not reduce work performance.
+
+Separate social reliability from professional capability.
+
+## 17.3 Outings
+
+Support:
+
+- Cafes.
+- Festivals.
+- Beaches.
+- Gardens.
+- Stargazing.
+- Shopping.
+- Cooking.
+- Games.
+- Performances.
+- Picnics.
+
+NPCs may accept, decline, or suggest alternatives based on schedule, personality, preferences, and work obligations.
+
+---
+
+# 18. STORYTELLING AND CULTURAL WORLD
+
+## 18.1 Side Stories
+
+Include optional stories about:
+
+- Island history.
+- Legends.
+- Characters.
+- Hidden locations.
+- Local culture.
+- Mysteries.
+- Personal histories.
+
+Support short, medium, and long story arcs.
+
+The user may skip stories without losing Agency functionality.
+
+## 18.2 Hybrid Storytelling
+
+Use:
+
+- Visual Novel scenes.
+- World exploration.
+- Dialogue.
+- Clue discovery.
+- Branching choices.
+- Cinematic CG scenes.
+- Story Archive.
+
+## 18.3 Cultural Systems
+
+Simulate:
+
+- Education.
+- Science.
+- Magic.
+- Technology.
+- Healthcare.
+- Justice.
+- Civil rights.
+- Civil protection.
+- Diplomacy.
+- Defense.
+- Religion.
+- Multispecies civilization.
+- Media.
+- Entertainment.
+- Cultural economy.
+
+No species or religion is inherently good or evil.
+
+Respect cultural and individual differences.
+
+Do not create random catastrophic disasters that destroy cities or distress the population merely for drama.
+
+## 18.4 Media Ecosystem
+
+Include fictional:
+
+- Newspapers.
+- Magazines.
+- Radio.
+- Television.
+- Films.
+- Series.
+- Animation.
+- Games.
+- Music.
+- Theater.
+- Galleries.
+
+Use simulated data and events rather than automatically generating complete media products for every fictional work.
+
+Load videos and large images only when requested.
+
+---
+
+# 19. MUSIC AND SOUND
+
+Each island has its own musical identity.
+
+Music changes according to:
+
+- Location.
+- Time.
+- Weather.
+- Season.
+- Activity.
+- Character.
+- Relationship.
+- Story events.
+
+Major characters have musical motifs.
+
+Ordinary NPCs may have short motifs.
+
+Music arrangements may change with relationships and story progression.
+
+Support:
+
+- Music archive.
+- Personal playlists.
+- Gramophone.
+- Music box.
+- Portable player.
+- Musical instruments.
+- Practice.
+- Original composition.
+- Performances with NPCs.
+
+Only use original, public-domain, or properly licensed music.
+
+Provide independent volume controls for:
+
+- Music.
+- Ambience.
+- Sound effects.
+
+Characters do not speak through generated voice audio.
+
+Dialogue is text-only.
+
+Ambient environmental sounds and sound effects are allowed.
+
+---
+
+# 20. PHOTOGRAPHY AND MEMORIES
+
+Provide full photography mode.
+
+Support:
+
+- Camera framing.
+- Zoom.
+- Poses.
+- Expressions.
+- Character photography.
+- Animal photography.
+- Landscape photography.
+- Group photographs.
+- Photo Studio.
+- Props.
+- Frames.
+- Captions.
+- Dates.
+- Private albums.
+- Travel Journal.
+- High-resolution export.
+
+Photos may become part of real in-world memory records.
+
+Private exports belong to the user.
+
+There is no public social feed.
+
+---
+
+# 21. MULTILINGUAL AND LEARNING SYSTEM
+
+Default UI language: Thai.
+
+Support:
+
+- Thai.
+- English.
+- Chinese.
+- Japanese.
+- Future languages.
+
+Language switching should be immediate.
+
+Character dialogue can use individual language settings.
+
+Provide optional language-learning features:
+
+- Vocabulary.
+- Reading.
+- Writing.
+- Listening.
+- Speaking practice through text or supported input methods.
+- Translation.
+- Pronunciation guides.
+- Personal vocabulary notebook.
+- Language teachers.
+- Classrooms.
+- Practice activities.
+
+The user may turn translations and hints on or off.
+
+---
+
+# 22. FILES, ARCHIVES, AND KNOWLEDGE
+
+## 22.1 Hybrid Storage
+
+Use cloud-first storage where supported.
+
+Local storage may provide:
+
+- Cache.
+- Previews.
+- Temporary processing.
+- Optional backups.
+- Offline access to downloaded content.
+
+Google Drive or compatible cloud services may be connected with explicit authorization.
+
+Never assume access to local computer files without explicit permission.
+
+## 22.2 File Management
+
+Support:
+
+- Folders.
+- Categories.
+- Tags.
+- Metadata.
+- Preview.
+- Search.
+- Version history.
+- Compare versions.
+- Original files.
+- Copies.
+- In-progress files.
+- Final deliverables.
+- Access logs.
+- Project links.
+- Agent links.
+
+Never overwrite original files without permission.
+
+## 22.3 Knowledge Libraries
+
+Maintain:
+
+- Federal Library.
+- Island Libraries.
+- Personal Agent Memory.
+- Professional Agent Memory.
+- Avatar Personal Memory.
+
+Each important knowledge record should have:
+
+- Source.
+- Date.
+- Version.
+- Reliability.
+- Relevant permissions.
+
+## 22.4 Semantic Search
+
+Support natural-language search where feasible.
+
+Search document content, metadata, and indexed image descriptions when supported.
+
+Do not transmit confidential files to external AI services without approval.
+
+## 22.5 Memory Governance
+
+Agents may propose memory changes.
+
+Before adding, editing, or deleting important memories:
+
+1. Show the proposed change.
+2. Explain the reason.
+3. Identify the source.
+4. Explain affected records.
+5. Wait for explicit user approval.
+
+Never silently rewrite important memories.
+
+---
+
+# 23. SECURITY AND RECOVERY
+
+Implement:
+
+- Authentication.
+- Password protection.
+- Two-factor authentication where supported.
+- Device/session management.
+- Login history.
+- Role-based permissions.
+- Least privilege.
+- Zero-trust principles.
+- Encryption in transit.
+- Encryption at rest where supported.
+- Prompt-injection protection.
+- Secure file handling.
+- Sandboxed experiments.
+- Audit logs.
+- Emergency stop.
+- Recovery procedures.
+
+## 23.1 Data Classification
+
+Support:
+
+- Public.
+- Private.
+- Confidential.
+- Restricted.
+
+Access is based on explicit permissions, not social closeness.
+
+## 23.2 Master Control Center
+
+Provide controls to:
+
+- Stop the entire Agency.
+- Stop a department.
+- Stop an Agent.
+- Disable external API access.
+- Halt exports.
+- Halt database mutations.
+- Enter recovery mode.
+
+## 23.3 Recovery & Repair Department
+
+Create specialist responsibilities for:
+
+- Diagnostics.
+- Technical repair.
+- Data recovery.
+- Security response.
+- Infrastructure maintenance.
+- Incident investigation.
+
+Minor pre-approved repairs may be automatic.
+
+Medium repairs require approval.
+
+Major database rollback, destructive actions, and schema changes require explicit approval.
+
+## 23.4 Observatory
+
+Monitor:
+
+- Application health.
+- Database.
+- Storage.
+- Network.
+- AI providers.
+- API usage.
+- Background jobs.
+- Synchronization.
+- Performance.
+- Errors.
+
+Use simple Thai explanations.
+
+Do not show raw error codes without explaining what they mean.
+
+---
+
+# 24. SAVE SYSTEM AND DISASTER RECOVERY
+
+Use ONE active world save.
+
+Do not create multiple user-facing save slots.
+
+Provide:
+
+- Automatic saving.
+- Manual saving.
+- Incremental backups.
+- Pre-major-change backups.
+- Latest known-good recovery point.
+- Integrity checks.
+- Export/import.
+- Device migration.
+- Restore testing.
+
+Do not overwrite the last verified good backup before confirming a newer backup is valid.
+
+Important data deletion and rollback require user approval.
+
+Preserve progress across updates.
+
+---
+
+# 25. NOTIFICATIONS
+
+Create an internal Notification Center.
+
+Categories:
+
+- Agency.
+- Tasks.
+- Characters.
+- Letters.
+- Festivals.
+- Home.
+- System.
+- Security.
+
+Support:
+
+- Priority.
+- Read/unread.
+- History.
+- Quiet Hours.
+- Do Not Disturb.
+- Device-specific preferences.
+- Optional push notifications.
+
+External push notifications must be opt-in.
+
+The in-world messenger-pigeon animation is visual only.
+
+Do not use bird sounds for real notifications.
+
+---
+
+# 26. CROSS-PLATFORM APPLICATION
+
+The application must work across:
+
+- Desktop computers.
+- iPhone.
+- iPad.
+- Android phones.
+- Android tablets.
+
+Use responsive web architecture and PWA capabilities where appropriate.
+
+## 26.1 Desktop
+
+Support:
+
+- Large world map.
+- Multiple panels.
+- Work dashboards.
+- File management.
+- Advanced configuration.
+
+## 26.2 Mobile
+
+Support:
+
+- Touch-friendly controls.
+- Compact navigation.
+- Full-screen panels.
+- Responsive character dialogue.
+- Essential Agency functions.
+- Notification Center.
+- World exploration.
+
+Do not make mobile a severely reduced version.
+
+## 26.3 Adaptive UI
+
+Use different interface styles for:
+
+- World exploration.
+- Agency management.
+- Data analysis.
+- Character dialogue.
+- Cinematic scenes.
+- Home screen.
+
+Keep one coherent design system.
+
+## 26.4 Home Screen
+
+Allow the user to choose the starting screen:
+
+- Private home.
+- Agency castle.
+- World map.
+- Favorite location.
+
+Provide customizable widgets:
+
+- Pending tasks.
+- Letters.
+- Weather.
+- Events.
+- Character activities.
+- Festivals.
+- Agency status.
+
+---
+
+# 27. LOCAL AND CLOUD ARCHITECTURE
+
+Use a hybrid deployment strategy where technically appropriate.
+
+## Local Backend
+
+Responsible for:
+
+- Heavy processing.
+- Local file operations.
+- Local AI models where available.
+- Local indexing.
+- Optional development services.
+
+The local backend stops when the host computer is turned off unless an appropriate always-on environment is configured.
+
+## Cloud Backend
+
+Responsible for:
+
+- Cross-device synchronization.
+- Supported background tasks.
+- Authentication.
+- Shared database access.
+- Notifications.
+- Persistent scheduled processes.
+
+## Availability
+
+If the computer is open, local processing may be available.
+
+If the computer is closed, cloud-supported operations may continue.
+
+If offline, the application must preserve local changes and queue synchronization.
+
+Never claim continuous processing when the required backend is unavailable.
+
+Clearly label:
+
+- Local.
+- Cloud.
+- Offline.
+- Pending.
+- Synced.
+- Error.
+
+Do not introduce paid hosting without approval.
+
+---
+
+# 28. TECHNICAL ARCHITECTURE
+
+Choose a practical, maintainable stack based on the actual environment.
+
+Potential technologies may include:
+
+- TypeScript.
+- React.
+- Next.js or an appropriate alternative.
+- A lightweight 2D rendering engine.
+- Canvas/WebGL only for appropriate 2D effects.
+- PostgreSQL or a suitable persistent database.
+- Local development database where appropriate.
+- IndexedDB for client-side caching.
+- Object storage.
+- PWA service workers.
+- Background job processing.
+- API abstraction layers.
+
+Do not blindly use every technology listed.
+
+Select the smallest reliable architecture that can support the project.
+
+Avoid unnecessary dependencies and excessive infrastructure.
+
+Create modular, maintainable code.
+
+Suggested project structure:
+
+- `app/`
+- `components/`
+- `world/`
+- `islands/`
+- `characters/`
+- `agency/`
+- `ai/`
+- `relationships/`
+- `economy/`
+- `business-simulator/`
+- `quests/`
+- `assets/`
+- `database/`
+- `services/`
+- `security/`
+- `tests/`
+- `docs/`
+
+Adjust as needed.
+
+## 28.1 Data Model
+
+Design persistent entities for:
+
+- Users.
+- Avatars.
+- Islands.
+- Buildings.
+- Characters.
+- Agents.
+- NPCs.
+- Fandom character profiles.
+- Canon records.
+- Adaptation records.
+- Relationships.
+- Memories.
+- Events.
+- Projects.
+- Tasks.
+- Files.
+- Assets.
+- Permissions.
+- Transactions.
+- Businesses.
+- Campaigns.
+- Customers.
+- Quests.
+- Achievements.
+- Pets.
+- Homes.
+- Inventory.
+- Notifications.
+- Backups.
+- Audit logs.
+
+Use stable IDs, timestamps, relationships, and versioning.
+
+Separate fictional world data from real operational data.
+
+---
+
+# 29. PERFORMANCE AND SCALABILITY
+
+This is a very large project.
+
+Do not render every island, character, asset, and animation simultaneously.
+
+Implement:
+
+- Lazy loading.
+- Asset streaming.
+- Virtualization.
+- Offscreen simulation.
+- Event-driven updates.
+- Background job queues.
+- Database indexing.
+- Caching.
+- Image compression.
+- Animation level-of-detail.
+- Resource limits.
+- Population caps.
+
+The user may eventually add many Fandom NPCs.
+
+Support expandable character libraries without loading every character into memory.
+
+Pause or reduce simulation detail when performance is constrained.
+
+Never sacrifice data integrity for performance.
+
+---
+
+# 30. DEVELOPMENT AND IMPLEMENTATION STRATEGY
+
+Although this is one One-Shot assignment, the implementation must be phased.
+
+Do not attempt to generate the entire universe in one enormous untested code dump.
+
+Use incremental implementation, continuous testing, and persistent progress.
+
+## Phase 0: Environment and Skills
+
+- Inspect the environment.
+- Discover and install necessary skills.
+- Inspect existing project files.
+- Choose the stack.
+- Establish security boundaries.
+- Create project documentation.
+
+## Phase 1: Foundation
+
+- Project structure.
+- Responsive application shell.
+- Database.
+- Authentication.
+- Persistent save system.
+- Backup framework.
+- Navigation.
+- Basic design system.
+
+## Phase 2: World Prototype
+
+- World map.
+- Islands.
+- Pixel-art scene rendering.
+- Avatar.
+- Camera.
+- Character sprites.
+- Basic movement.
+- Day/night.
+- Weather.
+- Island navigation.
+
+## Phase 3: Agency Foundation
+
+- Departments.
+- Agent profiles.
+- Command Center.
+- Task routing.
+- Projects.
+- Files.
+- Permissions.
+- QA workflow.
+- Status dashboard.
+
+## Phase 4: AI Integration
+
+- AI Gateway.
+- Free-first model registry.
+- Prompt handoff.
+- Supported provider connections.
+- Task queues.
+- AI continuity mode.
+- Cost controls.
+
+## Phase 5: Characters and Social World
+
+- NPC schedules.
+- Personality.
+- Dialogue.
+- Memory.
+- Social graph.
+- Character profiles.
+- Fandom Character Studio.
+
+## Phase 6: Avatar Lifestyle
+
+- Private home.
+- Wardrobe.
+- Companion.
+- Pets.
+- Photography.
+- Collections.
+- Hobbies.
+
+## Phase 7: Romance and Storytelling
+
+- Relationship system.
+- Romance routes.
+- Cutscenes.
+- CG Gallery.
+- Proposals.
+- Marriage.
+- Family simulation.
+- Story Archive.
+
+## Phase 8: Economy and Training
+
+- Personal economy.
+- NPC economy.
+- Shopping.
+- Business ownership.
+- Marketing simulator.
+- CRM simulator.
+- Customer recovery training.
+- Data analysis simulator.
+
+## Phase 9: Advanced World Systems
+
+- Federation governance.
+- Trade.
+- Production.
+- Culture.
+- Media.
+- Education.
+- Healthcare.
+- Justice.
+- Diplomacy.
+- Population simulation.
+
+## Phase 10: Cross-Platform and Recovery
+
+- PWA.
+- Mobile optimization.
+- Synchronization.
+- Offline mode.
+- Notifications.
+- Security testing.
+- Recovery testing.
+- Performance testing.
+
+These phases are implementation milestones, not restrictions on the eventual feature set.
+
+Do not permanently omit a feature merely because it belongs to a later phase.
+
+---
+
+# 31. TESTING REQUIREMENTS
+
+Create automated tests wherever practical.
+
+Test:
+
+- Authentication.
+- Permissions.
+- Database operations.
+- Task routing.
+- File handling.
+- Version history.
+- Backup and restore.
+- Synchronization.
+- Character memory provenance.
+- Relationship state.
+- Financial calculations.
+- Business simulator calculations.
+- API cost controls.
+- Mobile layout.
+- Performance.
+- Error recovery.
+
+Include tests proving that:
+
+- No paid API call occurs without authorization.
+- No important file is overwritten without permission.
+- Fictional currency cannot access real financial accounts.
+- Simulated events do not falsely report real work completion.
+- Memory provenance is preserved.
+- A paused visual clock does not pause real deadlines.
+- The application does not claim background processing when no backend is available.
+- Imported canon is kept separate from in-world adaptation.
+- One active save is maintained while backups remain recoverable.
+
+---
+
+# 32. USER EXPERIENCE REQUIREMENTS
+
+The user prefers a friendly, approachable, playful interface.
+
+Use plain Thai for normal application text.
+
+Avoid intimidating technical language.
+
+Provide contextual help through small `?` buttons for complex settings.
+
+Explain:
+
+- What a setting does.
+- Whether it is required.
+- What happens if it is changed.
+- Whether the default can be kept.
+
+Do not place tutorials everywhere.
+
+Provide advanced information on demand.
+
+The personal Companion may explain the interface and guide the user.
+
+The Companion cannot approve real-world operations or change important settings without permission.
+
+The interface must be comfortable to use for someone who is not a professional developer.
+
+---
+
+# 33. NON-NEGOTIABLE CONSTRAINTS
+
+1. The application is private and single-player.
+2. No multiplayer.
+3. No public social feed.
+4. No 3D world or 3D characters.
+5. No modding ecosystem.
+6. No paid API usage by default.
+7. No unauthorized external data transmission.
+8. No unauthorized file modification or deletion.
+9. No automatic approval of important deliverables.
+10. No fabricated memories.
+11. No fabricated AI task completion.
+12. No mixing real finances with fictional currency.
+13. No forced daily maintenance chores.
+14. No pet or Companion illness, death, or bond decay due absence.
+15. No permanent loss of festival collectibles.
+16. No island unlock requirements.
+17. No arbitrary catastrophic world disasters.
+18. No automatic changes to important memory without approval.
+19. No silent overwrite of important data.
+20. No installation of untrusted or unnecessary skills.
+21. No unexpected subscriptions or paid infrastructure.
+22. No forced romance or uniform NPC personalities.
+23. No automatic NPC-NPC romance routes for imported Fandom NPCs.
+24. No forced relationship structure.
+25. No treating decorative animations as real operational functionality.
+
+---
+
+# 34. REQUIRED DOCUMENTATION
+
+Maintain the following project documents:
+
+- `README.md`
+- `PROJECT_VISION.md`
+- `WORLD_BIBLE.md`
+- `SYSTEM_ARCHITECTURE.md`
+- `DATABASE_SCHEMA.md`
+- `AGENT_AND_NPC_SPEC.md`
+- `AI_INTEGRATION.md`
+- `SECURITY_AND_PERMISSIONS.md`
+- `ASSET_GUIDELINES.md`
+- `SKILLS_AND_TOOLS.md`
+- `IMPLEMENTATION_ROADMAP.md`
+- `TESTING_STRATEGY.md`
+- `CHANGELOG.md`
+- `KNOWN_LIMITATIONS.md`
+
+Update them as implementation evolves.
+
+Do not let documentation describe functionality that does not exist.
+
+---
+
+# 35. FINAL EXECUTION INSTRUCTIONS
+
+Begin now.
+
+First, inspect the available environment and discover necessary skills.
+
+Install suitable, verified, free tools where possible.
+
+Then create the project structure and begin implementation.
+
+Do not stop after writing a plan.
+
+Do not stop after creating a landing page.
+
+Do not stop after producing static mockups.
+
+Build the actual application progressively.
+
+If a feature is too large to implement immediately, create its proper architecture, persistent data model, functional interface, and clearly labeled implementation status.
+
+Maintain a persistent implementation checklist so work can continue across sessions.
+
+At the end of each development session, report:
+
+1. What was actually implemented.
+2. What was tested.
+3. What is genuinely connected.
+4. What remains simulated.
+5. What is blocked.
+6. What skills and tools were installed.
+7. What files changed.
+8. What the next implementation milestone is.
+
+Do not ask the user to make technical decisions that can safely be made by an experienced engineer.
+
+Do not sacrifice the original vision merely to make a small demo look finished.
+
+The objective is to build a coherent, extensible, secure, persistent, and genuinely usable application.
+
+# THE PROJECT'S CORE PRINCIPLE
+
+RYDreamer's Dream Spaces is both a world to live in and a place where real work gets done.
+
+The fantasy world should feel alive.
+
+The AI Agency should be genuinely useful.
+
+Characters should feel distinct and remember real experiences.
+
+The user should remain in control of important decisions, data, money, and permissions.
+
+Build it with care, technical honesty, and a long-term vision.
+
+------
+36. PROJECT SURVIVAL & CONTINUITY PROTOCOL
+This protocol is mandatory.
+The project must survive interrupted AI sessions, token limits, context-window exhaustion, application crashes, computer shutdowns, and unexpected power loss.
+Never rely on conversation history as the only source of project state.
+36.1 Persistent Project State
+Maintain these files in the project root:
+
+* `PROJECT_STATE.md`
+* `TASK_CHECKLIST.md`
+* `NEXT_SESSION.md`
+* `DECISIONS.md`
+* `WORK_LOG.md`
+* `RECOVERY_LOG.md`
+
+These files must reflect the actual project state, not optimistic assumptions.
+36.2 Checkpoint Rules
+Create checkpoints:
+
+* After every meaningful implementation milestone.
+* Before major architectural changes.
+* Before database migrations.
+* Before dependency upgrades.
+* Before destructive operations.
+* Before modifying critical configuration.
+* Before ending a development session.
+
+Use Git commits when Git is available.
+Use descriptive commit messages.
+Never overwrite the only known-good project state.
+36.3 Token and Context Exhaustion
+When approaching context-window or token limits:
+
+1. Stop starting new large tasks.
+2. Finish or safely pause the current small operation.
+3. Save modified files.
+4. Update all project state documents.
+5. Record incomplete work and known issues.
+6. Record the exact next action.
+7. Generate a concise continuation prompt.
+8. Clearly state whether the current operation was tested.
+
+Never intentionally continue beyond a safe working context if doing so risks losing project state.
+36.4 Unexpected Shutdown and Crash Recovery
+Assume the development environment may shut down without warning.
+Use safe incremental writes.
+Avoid leaving critical files in partially written states.
+For important data updates, use atomic operations or transactional database writes where supported.
+After restart:
+
+1. Inspect the actual repository.
+2. Inspect Git status.
+3. Read the project state documents.
+4. Check recent work logs.
+5. Validate database integrity.
+6. Identify incomplete operations.
+7. Compare actual files against the last checkpoint.
+8. Restore from the last known-good state if necessary.
+9. Continue only after verifying the environment.
+
+Do not assume the previous session completed its final operation.
+36.5 Session Continuation
+Every new AI development session must begin by:
+
+* Reading `PROJECT_STATE.md`.
+* Reading `TASK_CHECKLIST.md`.
+* Reading `NEXT_SESSION.md`.
+* Reading relevant sections of `DECISIONS.md`.
+* Inspecting the actual project files.
+* Checking recent Git changes.
+
+Then continue from the latest verified milestone.
+Do not restart the project or repeat completed work without a technical reason.
+Do not re-interview the user about already established requirements.
+36.6 Continuation Prompt
+At the end of every session, produce a short copyable continuation instruction containing:
+
+* Project identity.
+* Current implementation milestone.
+* Last verified checkpoint.
+* Files changed.
+* Tests performed.
+* Known issues.
+* Exact next action.
+
+The continuation prompt must instruct the next session to inspect project files before modifying anything.
+36.7 External Backup
+If an approved backup destination is available, support periodic backups.
+Never upload confidential files or project data to an external destination without explicit permission.
+Do not rely on Git alone as a backup for databases, uploaded assets, or local secrets.
+Keep secrets outside version control.
+36.8 Recovery Priority
+When recovering from interruption, prioritize:
+
+1. Protecting user data.
+2. Preserving working application functionality.
+3. Verifying the last completed operation.
+4. Restoring project consistency.
+5. Continuing implementation.
+
+Data integrity is more important than implementation speed
