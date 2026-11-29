@@ -12,7 +12,7 @@
 <style>
 :root{--ink:#29384d;--navy:#344b68;--rose:#b86d78;--gold:#ad8953;--paper:#f5efe5;--card:#fffdf8;--line:#e7ddcf;--muted:#81817e;--sage:#788a78;--shadow:0 16px 45px #47351a0d}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#fffdf9 0,transparent 35%),linear-gradient(145deg,#f5efe5,#eee7dc);color:var(--ink);font-family:"DM Sans","Noto Sans Thai",sans-serif;min-height:100vh}button,input,select{font:inherit}button{cursor:pointer;transition:.18s}button:active{transform:scale(.98)}.wrap{width:min(980px,calc(100% - 32px));margin:auto;padding:30px 0 52px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:24px}.brand{display:flex;align-items:center;gap:13px}.logo{width:50px;height:50px;border-radius:17px;background:#e9dfd1;display:grid;place-items:center;font-size:25px}.eyebrow{font-size:10px;letter-spacing:.18em;color:var(--gold);font-weight:700}.serif{font-family:"Playfair Display","Noto Sans Thai",serif}.brand h1{font-size:clamp(22px,4vw,30px);margin:2px 0 0}.sub{font-size:12px;color:var(--muted);margin:3px 0}.card{background:#fffdf8eF;border:1px solid var(--line);border-radius:23px;box-shadow:var(--shadow)}.welcome{padding:25px 28px;position:relative;overflow:hidden;margin-bottom:18px}.welcome:after{content:"🌿";position:absolute;right:22px;top:3px;font-size:76px;opacity:.12;transform:rotate(-15deg)}.welcome h2{font-size:clamp(22px,4vw,30px);margin:9px 0 5px}.welcome p{color:#777a7b;font-size:13px;line-height:1.9;margin:0;max-width:630px}.pills{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.pill{border-radius:30px;padding:6px 11px;font-size:11px;background:#edf0eb;color:#596d5d}.pill:nth-child(2){background:#f5e9e8;color:#a45f6a}.pill:nth-child(3){background:#f3ecdf;color:#987641}.nav{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;padding:7px;border-radius:17px;background:#eae3d9;margin-bottom:18px}.nav button{border:1px solid transparent;background:transparent;border-radius:12px;padding:12px 5px;color:#737580;font-weight:600;font-size:13px}.nav button.active{background:#fffdf8;color:var(--navy);border-color:var(--line);box-shadow:0 3px 12px #26354b0b}.panel{padding:clamp(19px,4vw,30px)}.panel h2{font-size:22px;margin:5px 0}.desc{font-size:13px;color:var(--muted);margin:0;line-height:1.8}.field{display:flex;flex-direction:column;gap:7px;color:#596274;font-size:12px;font-weight:600}.field input,.field select{width:100%;border:1px solid var(--line);border-radius:12px;background:#fffefa;padding:11px 12px;color:var(--ink);outline:none}.field input:focus,.field select:focus{border-color:var(--rose);box-shadow:0 0 0 3px #b86d781c}.btn{border:1px solid var(--line);background:#fffefa;border-radius:12px;padding:11px 15px;color:var(--ink);font-size:13px;font-weight:600}.primary{background:var(--navy);border-color:var(--navy);color:white}.rose{background:var(--rose);border-color:var(--rose);color:white}.wide{width:100%;margin-top:15px}.mode{display:grid;grid-template-columns:1fr 1fr;background:#f0ebe3;border-radius:13px;padding:4px;margin-top:20px}.mode button{border:0;background:transparent;padding:10px;border-radius:10px;color:#687080;font-size:13px;font-weight:600}.mode button.active{background:var(--navy);color:white}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}.grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}.timer{text-align:center;padding:28px 0 22px}.digits{font-size:clamp(64px,13vw,94px);font-weight:600;letter-spacing:-.06em;color:var(--navy);font-variant-numeric:tabular-nums;line-height:1.1}.timer small{display:block;color:var(--gold);letter-spacing:.17em;font-size:10px;font-weight:700;margin-bottom:10px}.timer p{color:var(--muted);font-size:12px}.progress{height:7px;border-radius:8px;background:#e9e1d6;overflow:hidden;margin-bottom:18px}.progress span{display:block;height:100%;background:linear-gradient(90deg,var(--rose),var(--gold));width:100%;transition:width .3s}.actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}.result{background:#faf7f0;border:1px solid var(--line);border-radius:14px;padding:15px;min-height:83px}.result small{display:block;color:var(--gold);font-size:10px;letter-spacing:.08em;font-weight:700;margin-bottom:7px}.result strong{font-size:14px;line-height:1.8;font-weight:600}.result.full{grid-column:1/-1}.hint{font-size:12px;line-height:1.8;color:var(--muted);margin:18px 0 0}.hidden{display:none!important}.language{text-align:center;padding:25px 10px}.language .flag{font-size:48px}.language h3{font-size:32px;margin:6px}.mission{margin:18px auto 0;max-width:520px;text-align:left;background:#fffefa;border:1px solid var(--line);border-radius:14px;padding:16px}.history{margin-top:17px;padding:15px 18px}.history summary{cursor:pointer;font-size:13px;font-weight:600}.history ul{padding-left:18px;color:var(--muted);font-size:12px;line-height:2}.footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin:20px 4px 0}
-@media(max-width:600px){.wrap{width:calc(100% - 22px);padding-top:18px}.top{align-items:flex-start}.nav{gap:3px;padding:5px}.nav button{font-size:11px;padding:11px 3px}.grid.four{grid-template-columns:repeat(2,minmax(0,1fr))}.welcome{padding:21px}.welcome:after{right:7px;top:18px;font-size:52px}.card{border-radius:18px}}
+@media(max-width:600px){.wrap{width:calc(100% - 22px);padding-top:18px}.top{align-items:flex-start}.nav{grid-template-columns:repeat(3,1fr);gap:3px;padding:5px}.nav button{font-size:11px;padding:11px 3px}.grid.four{grid-template-columns:repeat(2,minmax(0,1fr))}.welcome{padding:21px}.welcome:after{right:7px;top:18px;font-size:52px}.card{border-radius:18px}}
 </style>
 </head>
 <body>
@@ -47,8 +47,7 @@ const drawings={
 'สัตว์':['แมวกำลังขดตัวนอน','นกกำลังสยายปีก','สุนัขกำลังวิ่ง','ปลาทองในโถแก้ว','กระต่ายกำลังกินหญ้า','นกฮูกบนกิ่งไม้','ผีเสื้อเกาะดอกไม้','มังกรในท่าทางบิน','จิ้งจอกกำลังหันมอง','ม้ากำลังควบ','กบในบ่อน้ำ','แมลงเต่าทอง','กวางในป่าหมอก','ปลาวาฬใต้น้ำ','งูขดตัวบนกิ่งไม้','นกยูงกางหาง','ค้างคาวกำลังบิน','ม้าน้ำ','นกแก้วกำลังกินผลไม้','แมวในท่านั่งมองจากด้านหลัง','ช้างกำลังเดิน','แมงกะพรุนเรืองแสง','กริฟฟิน','สัตว์ตัวจิ๋วในโลกแฟนตาซี','นกกำลังเกาะสายไฟ'],
 'สิ่งของ':['ถ้วยชาพร้อมไอน้ำ','กุญแจโบราณ','นาฬิกาพก','ตะเกียงวิเศษ','หนังสือเก่าที่เปิดค้างไว้','แจกันดอกไม้','รองเท้าที่ผ่านการใช้งาน','กล่องดนตรี','ขวดน้ำหอม','กระจกกรอบทอง','เทียนที่กำลังละลาย','เครื่องประดับอัญมณี','ร่มโปร่งใส','ผลไม้ผ่าครึ่ง','หน้ากากพิธีกรรม','ดาบโบราณ','ขวดแก้วบรรจุดวงดาว','กล้องถ่ายรูปฟิล์ม','เก้าอี้ไม้เก่า','ชุดน้ำชา','หีบสมบัติ','หมวกแฟนตาซี','เครื่องเขียนบนโต๊ะ','โคมไฟกระดาษ','รองเท้าแก้ว','เครื่องรางหยก'],
 'สถานที่':['ห้องสมุดโบราณ','ถนนในเมืองช่วงพลบค่ำ','สวนญี่ปุ่นในฤดูใบไม้ร่วง','ตลาดกลางคืน','บ้านไม้ริมทะเล','สถานีรถไฟร้าง','ร้านหนังสือเล็ก ๆ','ปราสาทบนภูเขา','วัดจีนโบราณ','ตรอกแคบในเมืองยุโรป','เรือนกระจกที่เต็มไปด้วยต้นไม้','ห้องนอนใต้หลังคา','ร้านกาแฟในวันฝนตก','เมืองลอยฟ้า','ป่าที่มีแสงลอดผ่าน','ท่าเรือยามรุ่งสาง','ห้องทดลองนักเล่นแร่แปรธาตุ','ห้องโถงในคฤหาสน์','ซากวิหารกลางทะเลทราย','หมู่บ้านริมแม่น้ำ','หอคอยนาฬิกา','ถ้ำคริสตัล','สวนดอกไม้กลางคืน','ห้องชงชาบนภูเขา','ตลาดขายของเก่า','ห้องเก็บแผนที่ลับ']
-};
-const techniques={
+};const techniques={
 'สีน้ำ':['Wet-on-wet','Wet-on-dry','Glazing และการซ้อนชั้นสี','Negative painting','ไล่ระดับสีและคุมน้ำ','ใช้สีโปร่งใสสร้างแสง','Dry brush สร้างพื้นผิว','ทดลองปล่อยเม็ดสีไหล'],
 'สีไม้':['Layering และการซ้อนสี','Burnishing','Cross-hatching','สร้าง Texture ด้วยแรงกดต่างกัน','ผสมสีด้วยสีคู่ตรงข้าม','เก็บรายละเอียดด้วยปลายดินสอ','ใช้สีพื้นตรงข้ามสร้างเงา','ฝึกไล่น้ำหนัก 5 ระดับ'],'ลายเส้น':['Hatching และ Cross-hatching','Contour drawing','Gesture drawing','เส้นน้ำหนักหลากหลาย','Stippling','เส้นสเก็ตช์แบบ Loose sketch','Blind contour','ใช้เส้นสร้างจังหวะและพื้นผิว']
 };
@@ -98,43 +97,3 @@ const dailyActivities=[
 {group:'เรียนภาษา',title:'คัดประโยค 5 ประโยค',detail:'เลือกจีนหรืออังกฤษ คัดพร้อมคำอ่าน/คำแปล แล้วอ่านออกเสียง'},
 {group:'เรียนภาษา',title:'ฝึกฟัง 10 นาที',detail:'ฟังคลิปสั้นหนึ่งคลิป จับคำหรือใจความที่ได้ยิน'},
 {group:'เรียนภาษา',title:'คำศัพท์ 5 คำ',detail:'จดความหมายและแต่งประโยคเองอย่างน้อย 2 ประโยค'}
-];
-const skillChallenges=[
-'ออกไปวาดรูปข้างนอก 15 นาที เลือกมุมที่นั่งสบายและปลอดภัย',
-'ออกกำลังกายเบา ๆ 10 นาที เช่น เดินอยู่กับที่ ยืดเหยียด หรือเต้นหนึ่งเพลง',
-'วาดสิ่งของ 3 ชิ้นโดยใช้เวลาไม่เกินชิ้นละ 5 นาที',
-'ถ่ายภาพสิ่งที่มีสีเดียวกัน 5 อย่าง แล้วจัดเป็นชุดภาพ',
-'เดินสำรวจรอบบ้านหรือบริเวณใกล้ ๆ 10 นาที แล้วจดสิ่งที่สังเกตเห็น 3 อย่าง',
-'เขียนเรื่องสั้นจากประโยคแรกที่สุ่มได้ 100 คำ',
-'วาดมือของตัวเอง 3 ท่าที่แตกต่างกัน',
-'ฝึก Gesture Drawing จากภาพอ้างอิง 10 ท่า',
-'จัดโต๊ะทำงานใหม่ให้พร้อมสำหรับการสร้างสรรค์ 10 นาที',
-'อ่านหนังสือหรือบทความที่ไม่ใช่เนื้อหาที่เรียน 5 หน้า',
-'เรียนรู้คำศัพท์ใหม่ 5 คำ แล้วลองใช้พูดหรือเขียน',
-'คัดอักษรจีน 5 ตัว พร้อมฝึกลำดับขีด',
-'ฟังเพลงภาษาจีนหรืออังกฤษหนึ่งเพลง แล้วจับคำที่ฟังออก',
-'เขียนบันทึกประจำวัน 5 ประโยคโดยไม่แก้คำระหว่างเขียน',
-'วาดสัตว์จากความจำก่อน แล้วค่อยเปิดภาพอ้างอิงเพื่อตรวจสัดส่วน',
-'ฝึกวาดต้นไม้หรือดอกไม้ 3 แบบ โดยเน้นรูปทรงใบ',
-'ทำ Mind Map สรุปบทเรียนหนึ่งหัวข้อในกระดาษหนึ่งหน้า',
-'อธิบายสิ่งที่เพิ่งเรียนให้ตัวเองฟัง 3 นาทีโดยไม่อ่านโน้ต',
-'ทำแบบฝึกหัดหรือโจทย์ทบทวน 5 ข้อ',
-'เขียนบทสนทนาตัวละครสองคน 10 บรรทัด',
-'ออกไปนั่งคาเฟ่ ห้องสมุด หรือสวนสาธารณะ แล้วจดบรรยากาศ 5 รายละเอียด (เลือกสถานที่ที่สะดวกและปลอดภัย)',
-'ลองวาดภาพด้วยพาเลตต์สีจำกัดเพียง 3 สี',
-'ฝึก Perspective วาดกล่อง 5 กล่องจากมุมมองต่างกัน',
-'ถ่ายภาพเงาและแสงที่น่าสนใจ 3 ภาพ',
-'ทำความสะอาดพู่กันหรือจัดอุปกรณ์ศิลปะให้พร้อมใช้',
-'อ่านเรื่องสั้นหนึ่งเรื่อง แล้วเขียนตอนจบอีกแบบ',
-'สร้างตัวละครจากสิ่งของหนึ่งชิ้น โดยให้สิ่งของนั้นมีความลับ',
-'ฝึกออกเสียงภาษาที่กำลังเรียน 5 นาที แล้วอัดเสียงฟังตัวเอง',
-'เดินยืดเส้นหรือพักสายตาจากหน้าจอ 10 นาที',
-'ทำ Mini Project 20 นาที เลือกทำภาพหนึ่งภาพ ฉากนิยายหนึ่งฉาก หรือสรุปบทเรียนหนึ่งหน้า'
-];
-let lastDaily=null,lastChallenge=null;
-$('dailyBtn').onclick=()=>{const item=noRepeat(dailyActivities,lastDaily);lastDaily=item;$('dailyResult').innerHTML='<small>วันนี้ลองทำ · '+escapeHTML(item.group)+'</small><strong>'+escapeHTML(item.title)+'</strong><p class="desc" style="margin-top:7px">'+escapeHTML(item.detail)+'</p>';saveHistory('กิจกรรมวันนี้: '+item.group+' · '+item.title)};
-$('challengeBtn').onclick=()=>{const item=noRepeat(skillChallenges,lastChallenge);lastChallenge=item;$('challengeResult').innerHTML='<small>SKILL CHALLENGE · '+(skillChallenges.indexOf(item)+1)+'/30</small><strong>'+escapeHTML(item)+'</strong>';saveHistory('Skill Challenge: '+item)};
-
-renderHistory();paintTimer();
-</script>
-</body></html>
