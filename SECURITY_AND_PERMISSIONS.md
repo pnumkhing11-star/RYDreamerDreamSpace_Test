@@ -1,6 +1,7 @@
 # Security and Permissions
 
-- **Passcode Authentication (`server/security.ts`)**: Admin operations (Master Control emergency switches, Fandom imports, memory approval/rejection, agency file export/backup creation, task dispatch/acceptance) require a Bearer session token obtained after claiming or verifying the admin passcode (`scryptSync` + `timingSafeEqual`).
+- **Passcode Authentication (`server/security.ts`)**: every API route except `auth/status`, `auth/claim` and `auth/login` requires a Bearer session. New passcodes need 8+ characters; 5 failures lock login for 5 minutes; hashing uses `scryptSync` + `timingSafeEqual`.
+- **Files**: production serves only `dist/`. The dev server denies `data/`, database files and `.env` (see `vite.config.ts`).
 - **Session Storage**: Bearer tokens live strictly in React memory (`useState`), never in `localStorage` or `sessionStorage`.
 - **Input & Query Safety**: Express routes validate required inputs, return structured JSON errors, and execute parameterized `node:sqlite` queries exclusively.
 - **Emergency Master Control Switches**:

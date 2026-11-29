@@ -1,6 +1,24 @@
 # Known Limitations
 
-1. **Optional Server-Side Gemini Key**: Automated server-side Gemini responses (`gemini-4-hydrogen`) require `GEMINI_API_KEY` in the runtime environment. Without it, the app uses Manual Prompt Handoff (copy prompt -> run in free web AI -> paste result) and deterministic local workflows at zero cost.
-2. **Audio Synthesis**: Ambient music/SFX controls in `WorldGuideDrawer` store and persist user preferences cleanly; rich WebAudio/instrumental track files are represented as island acoustic profiles rather than bundled MP3 audio files.
-3. **Single-Player Local SQLite**: Persistence is designed for private single-player use via `data/rydreamer.db` plus exportable JSON backups (`data/backups/`).
-4. **Structural Departments**: Two departments (`creative_media` and `video_editing`) are intentionally seeded as unstaffed structural placeholders for future expansion.
+## Data and recovery
+- Restore replaces **world state only** (avatar, home, pets, photos, settings, clock). Agency work, characters, to-dos and ledgers are not restored.
+- `src/data/worldSeed.ts` was reconstructed because the original was never pushed. Names, coordinates and story text may differ. Fandom canon entries are minimal and unverified. Two portrait images that do not match their characters are left unassigned.
+- Single-player local SQLite (`data/rydreamer.db`). The album keeps 12 photos; saving a 13th removes the oldest after a warning.
+
+## Security
+- On a new, publicly reachable server, whoever visits first can claim the passcode. Set `AGENCY_ADMIN_PASSCODE` or claim immediately. `HOST=127.0.0.1` limits access to the local machine.
+- The session token is kept in memory only, so reloading asks for the passcode again.
+- No built-in HTTPS.
+- The master prompt text under `public/assets/aistudio/` is publicly served.
+- Business-case option quality is sent to the browser, so answers can be inspected.
+- Anyone who reached a `dev` server from before 2026-11-30 could download the database without a passcode.
+
+## Gameplay
+- No collision with buildings, trees or characters. The guide line is straight and does not follow bridges.
+- In real-time mode the day counter is hidden and does not advance.
+- Photos capture the canvas (map) only.
+- Music and ambience are not full audio tracks.
+
+## AI and integrations
+- No live AI provider is verified. Without `GEMINI_API_KEY`, use Manual Prompt Handoff.
+- Two departments (`creative_media`, `video_editing`) are unstaffed placeholders.
