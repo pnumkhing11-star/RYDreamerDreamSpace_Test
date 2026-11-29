@@ -1,13 +1,25 @@
 import React, { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import { ISLANDS, WARDROBE_OUTFITS, type IslandDef } from '../data/worldSeed';
 import { getTimePhase, shouldStreetLampsBeLit, type WeatherType } from '../logic/worldClock';
+import { BRIDGE_HALF_WIDTH, FEET_OFFSET, bridgePairs, buildWalkMap, clampToWalkable, planPath, stepOnWalkable } from '../logic/worldGeometry';
 import type { AvatarState, CharacterRecord, CompanionState } from '../types/app';
 
 export interface WorldCanvasHandle {
   focusIsland: (islandId: string) => void;
   resetOverview: () => void;
   warpCompanionToAvatar: () => void;
-  captureSnapshotDataUrl: () => string | null;
+  getCanvas: () => HTMLCanvasElement | null;
+  zoomBy: (factor: number) => void;
+  focusAvatar: () => void;
+}
+
+const WALK_MAP = buildWalkMap(ISLANDS);
+const BRIDGES = bridgePairs(ISLANDS);
+
+/** Keeps a saved avatar position on land (older saves could be anywhere in the sky). */
+function onLand(x: number, y: number) {
+  const feet = clampToWalkable(WALK_MAP, { x, y: y + FEET_OFFSET });
+  return { x: feet.x, y: feet.y - FEET_OFFSET };
 }
 
 interface WorldCanvasProps {
@@ -20,6 +32,9 @@ interface WorldCanvasProps {
   characters: CharacterRecord[];
   guidedTarget: { x: number; y: number; label: string } | null;
   pausedByModal?: boolean;
+  /** Photo mode: the camera is free, clicks do nothing, and UI hints are not drawn. */
+  photoMode?: boolean;
+  hideLabels?: boolean;
   onSelectBuilding: (panel: 'agency' | 'lifestyle' | 'business' | 'characters' | 'backup', subTab?: string) => void;
   onSelectCharacter: (character: CharacterRecord) => void;
   onBoardWhale: (targetIslandId: string) => void;
@@ -102,7 +117,12 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>((prop
 
   // Mutable simulation refs decoupled from React 60Hz reconciliation
   const cameraRef = useRef({ x: 0, y: -25, zoom: 0.72, targetX: 0, targetY: -25 });
-  const avatarPosRef = useRef({ x: props.avatar.x, y: props.avatar.y, vx: 0, vy: 0, walkPhase: 0, walkTarget: null as { x: number; y: number } | null });
+  const avatarPosRef = useRef({
+    ...onLand(props.avatar.x, props.avatar.y),
+    walkPhase: 0,
+    path: [] as Array<{ x: number; y: number }>,
+    keyWalking: false,
+  });
   const companionPosRef = useRef({ x: props.avatar.x - 28, y: props.avatar.y - 18, bob: 0 });
   const keysRef = useRef<Set<string>>(new Set());
   const dragRef = useRef({ active: false, moved: false, startX: 0, startY: 0, camStartX: 0, camStartY: 0 });
@@ -125,9 +145,12 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>((prop
 
   // Sync avatar pos when island fast-travel changes explicitly
   useEffect(() => {
-    avatarPosRef.current.x = props.avatar.x;
-    avatarPosRef.current.y = props.avatar.y;
-    avatarPosRef.current.walkTarget = null;
+    const safe = onLand(props.avatar.x, props.avatar.y);
+    // Saving the current position echoes back here; keep an in-progress walk in that case.
+    if (Math.hypot(safe.x - avatarPosRef.current.x, safe.y - avatarPosRef.current.y) < 2) return;
+    avatarPosRef.current.x = safe.x;
+    avatarPosRef.current.y = safe.y;
+    avatarPosRef.current.path = [];
   }, [props.avatar.x, props.avatar.y]);
 
   // Resume canvas loop when modal overlay closes
@@ -155,10 +178,15 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>((prop
       companionPosRef.current.x = avatarPosRef.current.x - 26;
       companionPosRef.current.y = avatarPosRef.current.y - 18;
     },
-    captureSnapshotDataUrl() {
-      const canvas = canvasRef.current;
-      if (!canvas) return null;
-      return canvas.toDataURL('image/png');
+    getCanvas() {
+      return canvasRef.current;
+    },
+    zoomBy(factor: number) {
+      cameraRef.current.zoom = Math.max(0.5, Math.min(2.1, cameraRef.current.zoom * factor));
+    },
+    focusAvatar() {
+      cameraRef.current.targetX = avatarPosRef.current.x;
+      cameraRef.current.targetY = avatarPosRef.current.y;
     },
   }));
 
@@ -281,7 +309,7 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>((prop
     const onPointerUp = (e: PointerEvent) => {
       const wasClick = dragRef.current.active && !dragRef.current.moved;
       dragRef.current.active = false;
-      if (!wasClick) return;
+      if (!wasClick || propsRef.current.photoMode) return;
       const { wx, wy } = screenToWorld(e.clientX, e.clientY);
       const hit = hitTest(wx, wy, performance.now() / 1000);
       if (hit?.kind === 'character') {
@@ -301,7 +329,8 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>((prop
         return;
       }
       if (propsRef.current.mode === 'avatar') {
-        avatarPosRef.current.walkTarget = { x: wx, y: wy };
+        const feet = { x: avatarPosRef.current.x, y: avatarPosRef.current.y + FEET_OFFSET };
+        avatarPosRef.current.path = planPath(WALK_MAP, feet, { x: wx, y: wy });
       }
     };
 
@@ -420,10 +449,12 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>((prop
       // Island title label
       ctx.font = '600 13px "Noto Sans Thai", sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillStyle = 'rgba(24, 24, 27, 0.88)';
-      ctx.fillRect(ix - 98, iy + hh - 10, 196, 22);
-      ctx.fillStyle = '#faf6ee';
-      ctx.fillText(isl.nameTh, ix, iy + hh + 5);
+      if (!propsRef.current.hideLabels) {
+        ctx.fillStyle = 'rgba(24, 24, 27, 0.88)';
+        ctx.fillRect(ix - 98, iy + hh - 10, 196, 22);
+        ctx.fillStyle = '#faf6ee';
+        ctx.fillText(isl.nameTh, ix, iy + hh + 5);
+      }
 
       // Pixel-art buildings
       for (const b of isl.buildings) {
@@ -506,7 +537,7 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>((prop
         // Building caption
         ctx.font = '600 11px "Noto Sans Thai", sans-serif';
         ctx.fillStyle = 'rgba(24, 24, 27, 0.92)';
-        ctx.fillText(b.nameTh, ix + b.rx, by - 9);
+        if (!propsRef.current.hideLabels) ctx.fillText(b.nameTh, ix + b.rx, by - 9);
       }
     };
 
@@ -570,8 +601,10 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>((prop
       ctx.fillStyle = isAvatar ? '#fef3c7' : '#ffffff';
       ctx.strokeStyle = 'rgba(15, 23, 42, 0.85)';
       ctx.lineWidth = 3;
-      ctx.strokeText(label, x, y - 24 - bob);
-      ctx.fillText(label, x, y - 24 - bob);
+      if (!propsRef.current.hideLabels) {
+        ctx.strokeText(label, x, y - 24 - bob);
+        ctx.fillText(label, x, y - 24 - bob);
+      }
     };
 
     const frame = (now: number) => {
@@ -592,27 +625,37 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>((prop
         if (keysRef.current.has('a') || keysRef.current.has('arrowleft')) dx -= 1;
         if (keysRef.current.has('d') || keysRef.current.has('arrowright')) dx += 1;
 
+        const avatarPos = avatarPosRef.current;
+        const moveFeet = (mx: number, my: number) => {
+          const next = stepOnWalkable(WALK_MAP, { x: avatarPos.x, y: avatarPos.y + FEET_OFFSET }, mx, my);
+          avatarPos.x = next.x;
+          avatarPos.y = next.y - FEET_OFFSET;
+          avatarPos.walkPhase += dt * 11;
+        };
+        const reportPosition = () => {
+          const x = Math.round(avatarPos.x);
+          const y = Math.round(avatarPos.y);
+          propsRef.current.onAvatarMoveEnd(x, y, findNearestIslandId(x, y));
+        };
+
         if (dx !== 0 || dy !== 0) {
-          avatarPosRef.current.walkTarget = null;
+          avatarPos.path = [];
+          avatarPos.keyWalking = true;
           const len = Math.hypot(dx, dy);
-          avatarPosRef.current.x += (dx / len) * 165 * dt;
-          avatarPosRef.current.y += (dy / len) * 165 * dt;
-          avatarPosRef.current.walkPhase += dt * 11;
-        } else if (avatarPosRef.current.walkTarget) {
-          const tx = avatarPosRef.current.walkTarget.x - avatarPosRef.current.x;
-          const ty = avatarPosRef.current.walkTarget.y - avatarPosRef.current.y;
+          moveFeet((dx / len) * 165 * dt, (dy / len) * 165 * dt);
+        } else if (avatarPos.keyWalking) {
+          avatarPos.keyWalking = false;
+          reportPosition();
+        } else if (avatarPos.path.length) {
+          const tx = avatarPos.path[0].x - avatarPos.x;
+          const ty = avatarPos.path[0].y - (avatarPos.y + FEET_OFFSET);
           const dist = Math.hypot(tx, ty);
           if (dist < 4) {
-            avatarPosRef.current.walkTarget = null;
-            propsRef.current.onAvatarMoveEnd(
-              Math.round(avatarPosRef.current.x),
-              Math.round(avatarPosRef.current.y),
-              findNearestIslandId(avatarPosRef.current.x, avatarPosRef.current.y)
-            );
+            avatarPos.path.shift();
+            if (!avatarPos.path.length) reportPosition();
           } else {
-            avatarPosRef.current.x += (tx / dist) * 155 * dt;
-            avatarPosRef.current.y += (ty / dist) * 155 * dt;
-            avatarPosRef.current.walkPhase += dt * 11;
+            const stride = Math.min(dist, 155 * dt);
+            moveFeet((tx / dist) * stride, (ty / dist) * stride);
           }
         }
         // Smooth camera follow in Avatar mode when not dragging
@@ -684,23 +727,18 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>((prop
 
       // Stone bridges between islands
       ctx.strokeStyle = '#c4baa8';
-      ctx.lineWidth = 14;
-      for (const isl of ISLANDS) {
-        for (const targetId of isl.connectedBridges) {
-          const target = ISLANDS.find((t) => t.id === targetId);
-          if (target && isl.id < target.id) {
-            ctx.beginPath();
-            ctx.moveTo(isl.x, isl.y);
-            ctx.lineTo(target.x, target.y);
-            ctx.stroke();
-            const mx = (isl.x + target.x) / 2;
-            const my = (isl.y + target.y) / 2;
-            ctx.fillStyle = '#475569';
-            ctx.fillRect(mx - 3, my - 9, 6, 9);
-            ctx.fillStyle = '#fde68a';
-            ctx.fillRect(mx - 2, my - 12, 4, 4);
-          }
-        }
+      ctx.lineWidth = BRIDGE_HALF_WIDTH * 2;
+      for (const [from, to] of BRIDGES) {
+        ctx.beginPath();
+        ctx.moveTo(from.x, from.y);
+        ctx.lineTo(to.x, to.y);
+        ctx.stroke();
+        const mx = (from.x + to.x) / 2;
+        const my = (from.y + to.y) / 2;
+        ctx.fillStyle = '#475569';
+        ctx.fillRect(mx - 3, my - 19, 6, 9);
+        ctx.fillStyle = '#fde68a';
+        ctx.fillRect(mx - 2, my - 22, 4, 4);
       }
 
       // Cargo Fish & Jellyfish (Cargo-only routes between piers)
@@ -722,7 +760,7 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>((prop
       }
 
       // Dotted companion guide path
-      if (guidedTarget) {
+      if (guidedTarget && !propsRef.current.photoMode) {
         ctx.save();
         ctx.setLineDash([7, 7]);
         ctx.strokeStyle = '#f59e0b';
@@ -799,7 +837,7 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>((prop
         ctx.font = '500 10px "Noto Sans Thai", sans-serif';
         ctx.textAlign = 'center';
         ctx.fillStyle = '#e0f2fe';
-        ctx.fillText('วาฬโดยสาร', w.x, w.y - 18);
+        if (!propsRef.current.hideLabels) ctx.fillText('วาฬโดยสาร', w.x, w.y - 18);
       }
 
       ctx.restore();
@@ -856,7 +894,7 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>((prop
       }
 
       // Hover tooltip in canvas
-      if (hoverLabelRef.current) {
+      if (hoverLabelRef.current && !propsRef.current.photoMode) {
         const { text, sx, sy } = hoverLabelRef.current;
         ctx.font = '600 12px "Noto Sans Thai", sans-serif';
         const tw = ctx.measureText(text).width + 20;
@@ -869,7 +907,7 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>((prop
         ctx.fillText(text, bx + 10, by + 16);
       }
 
-      if (whaleToastRef.current) {
+      if (whaleToastRef.current && !propsRef.current.photoMode) {
         ctx.fillStyle = 'rgba(30, 41, 59, 0.92)';
         ctx.fillRect(width / 2 - 160, 82, 320, 32);
         ctx.fillStyle = '#fef3c7';

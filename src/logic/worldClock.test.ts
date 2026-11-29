@@ -1,12 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {
-  advanceWorldClock,
-  getTimePhase,
-  recommendOutfitForWeather,
-  shouldStreetLampsBeLit,
-  FACTUAL_ASTRONOMICAL_CALENDAR_2026,
-} from './worldClock';
+import { advanceWorldClock, getTimePhase, recommendOutfitForWeather, shouldStreetLampsBeLit, FACTUAL_ASTRONOMICAL_CALENDAR_2026, formatSimClock, getBangkokMinutes } from './worldClock';
 
 test('paused or accelerated visual world clock never modifies real task deadlines', () => {
   const realDeadlines = [{ id: 'task-1', dueAtIso: '2026-12-01T17:00:00+07:00' }];
@@ -52,4 +46,9 @@ test('astronomical calendar includes factual 2026 events separated from fantasy 
   const fantasy = FACTUAL_ASTRONOMICAL_CALENDAR_2026.filter((e) => !e.isFactual);
   assert.ok(factual.length >= 4);
   assert.ok(fantasy.length >= 1);
+});
+
+test('real-time mode follows Bangkok time regardless of the machine timezone', () => {
+  assert.equal(formatSimClock(getBangkokMinutes(new Date('2026-11-29T13:30:00Z'))), '20:30');
+  assert.equal(formatSimClock(getBangkokMinutes(new Date('2026-11-29T18:05:00Z'))), '01:05');
 });

@@ -74,6 +74,8 @@ export interface WorldSettings {
   sfxVolume: number;
   startLocation: string;
   quietHoursEnabled: boolean;
+  /** 'realtime' (default) makes the sky follow Bangkok time; 'simulated' uses the game clock. */
+  clockMode?: 'realtime' | 'simulated';
 }
 
 export interface WorldStateData {

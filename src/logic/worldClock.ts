@@ -123,6 +123,12 @@ export function getTimePhase(simMinutes: number): TimePhase {
   return 'night'; // 20:00 - 04:59
 }
 
+/** Current Bangkok wall-clock time as minutes since midnight (seconds kept as a fraction). */
+export function getBangkokMinutes(date: Date = new Date()): number {
+  const minutes = date.getTime() / 60000 + 7 * 60; // Thailand is UTC+7 all year
+  return ((minutes % 1440) + 1440) % 1440;
+}
+
 export function formatSimClock(simMinutes: number): string {
   const m = ((Math.floor(simMinutes) % 1440) + 1440) % 1440;
   const hh = String(Math.floor(m / 60)).padStart(2, '0');

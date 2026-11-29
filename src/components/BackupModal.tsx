@@ -8,6 +8,8 @@ interface BackupModalProps {
   authToken: string | null;
   onRequireAuth: () => void;
   onRefresh: () => Promise<void>;
+  /** Called after a restore so the world (including its clock) is loaded again. */
+  onRestored: () => Promise<void>;
   onClose: () => void;
 }
 
@@ -16,6 +18,7 @@ export const BackupModal: React.FC<BackupModalProps> = ({
   authToken,
   onRequireAuth,
   onRefresh,
+  onRestored,
   onClose,
 }) => {
   const [label, setLabel] = useState('จุดบันทึกประจำวัน');
@@ -74,7 +77,7 @@ export const BackupModal: React.FC<BackupModalProps> = ({
       });
       if (res.ok) {
         setMessage(`กู้คืนสถานะโลกจาก ${backupId} เรียบร้อยแล้ว (สร้างจุดกู้คืนก่อนหน้าไว้ให้ด้วย)`);
-        await onRefresh();
+        await onRestored();
       } else {
         const err = (await res.json()) as { error?: string };
         setMessage(err.error || 'กู้คืนไม่สำเร็จ');

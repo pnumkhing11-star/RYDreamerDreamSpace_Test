@@ -4,29 +4,29 @@ import { Camera, CheckCircle2, Dices, Fish, Home, ListTodo, PawPrint, RotateCcw,
 import { WARDROBE_OUTFITS } from '../data/worldSeed';
 import type { AvatarState, BootstrapPayload, CompanionState, HomeBlueprintState, PetState, WorldSettings } from '../types/app';
 import { HelpTooltip } from './HelpTooltip';
+import { MemoryGame } from './MemoryGame';
 
 interface LifestylePanelProps {
   data: BootstrapPayload;
   initialTab?: string;
   onSaveWorld: (patch: Partial<{ avatar: AvatarState; homeBlueprint: HomeBlueprintState; settings: WorldSettings; pets: PetState[]; companion: CompanionState }>) => Promise<void>;
   onRefresh: () => Promise<void>;
-  onCapturePhoto: (caption: string) => Promise<void>;
+  onOpenPhotoMode: () => void;
   onClose: () => void;
 }
 
-type LifeTab = 'todos' | 'home' | 'wardrobe' | 'pets' | 'minigames' | 'photos';
+const LIFE_TABS = ['todos', 'home', 'wardrobe', 'pets', 'minigames', 'photos'] as const;
+type LifeTab = (typeof LIFE_TABS)[number];
 
 export const LifestylePanel: React.FC<LifestylePanelProps> = ({
   data,
   initialTab,
   onSaveWorld,
   onRefresh,
-  onCapturePhoto,
+  onOpenPhotoMode,
   onClose,
 }) => {
-  const [tab, setTab] = useState<LifeTab>(
-    initialTab === 'home' || initialTab === 'pets' || initialTab === 'minigames' ? initialTab : 'todos'
-  );
+  const [tab, setTab] = useState<LifeTab>(LIFE_TABS.find((id) => id === initialTab) ?? 'todos');
   const [statusMsg, setStatusMsg] = useState('');
 
   // Personal To-do state
@@ -39,18 +39,8 @@ export const LifestylePanel: React.FC<LifestylePanelProps> = ({
 
   // Home design assistant state
   const [roomPrompt, setRoomPrompt] = useState('');
-  const [photoCaption, setPhotoCaption] = useState('มุมสงบบนหมู่เกาะลอยฟ้า');
 
   // Minigames state
-  const [memoryCards, setMemoryCards] = useState(() =>
-    ['🐋', '🌸', '🏛️', '🏮', '🐋', '🌸', '🏛️', '🏮'].sort(() => Math.random() - 0.5).map((icon, idx) => ({
-      id: idx,
-      icon,
-      flipped: false,
-      matched: false,
-    }))
-  );
-  const [firstPick, setFirstPick] = useState<number | null>(null);
   const [fishingResult, setFishingResult] = useState<string>('');
   const [diceOutcome, setDiceOutcome] = useState<string>('');
 
@@ -162,28 +152,6 @@ export const LifestylePanel: React.FC<LifestylePanelProps> = ({
     });
     setStatusMsg('ย้อนกลับผังบ้านเป็นเวอร์ชันก่อนหน้าเรียบร้อยแล้ว');
     await onRefresh();
-  };
-
-  const handleFlipCard = (idx: number) => {
-    const card = memoryCards[idx];
-    if (card.flipped || card.matched) return;
-    const next = memoryCards.map((c, i) => (i === idx ? { ...c, flipped: true } : c));
-    setMemoryCards(next);
-    if (firstPick === null) {
-      setFirstPick(idx);
-    } else {
-      const first = next[firstPick];
-      if (first.icon === card.icon) {
-        setMemoryCards(next.map((c, i) => (i === idx || i === firstPick ? { ...c, matched: true } : c)));
-        setFirstPick(null);
-      } else {
-        const prevPick = firstPick;
-        setFirstPick(null);
-        setTimeout(() => {
-          setMemoryCards((cur) => cur.map((c, i) => (i === idx || i === prevPick ? { ...c, flipped: false } : c)));
-        }, 550);
-      }
-    }
   };
 
   const handleFish = () => {
@@ -559,9 +527,12 @@ export const LifestylePanel: React.FC<LifestylePanelProps> = ({
                     }}
                     className="rounded-lg border border-stone-300 px-3 py-1.5 text-xs font-medium cursor-pointer"
                   >
-                    ให้ขนมเสริม ({data.worldState.companion.treatsGiven})
+                    ให้ขนมดวงดาว
                   </button>
                 </div>
+                <p className="text-xs text-stone-600 tabular-nums">
+                  ให้ขนมสะสมแล้ว {data.worldState.companion.treatsGiven} ครั้ง (เป็นตัวนับ ไม่ใช่จำนวนขนมคงเหลือ)
+                </p>
               </div>
 
               <div className="rounded-xl border border-stone-300 bg-white p-5 space-y-2.5">
@@ -584,18 +555,7 @@ export const LifestylePanel: React.FC<LifestylePanelProps> = ({
               {/* Brain Game */}
               <div className="rounded-xl border border-stone-300 bg-white p-4 space-y-3">
                 <h3 className="text-sm font-semibold">1. เกมฝึกสมอง: จับคู่สัญลักษณ์</h3>
-                <div className="grid grid-cols-4 gap-2">
-                  {memoryCards.map((c, idx) => (
-                    <button
-                      key={c.id}
-                      type="button"
-                      onClick={() => handleFlipCard(idx)}
-                      className="h-12 rounded-lg border border-stone-300 bg-[#f6f1e6] text-lg font-bold hover:bg-amber-50 cursor-pointer"
-                    >
-                      {c.flipped || c.matched ? c.icon : '?'}
-                    </button>
-                  ))}
-                </div>
+                <MemoryGame />
               </div>
 
               {/* Collection Game */}
@@ -653,29 +613,24 @@ export const LifestylePanel: React.FC<LifestylePanelProps> = ({
 
           {tab === 'photos' && (
             <div className="space-y-4">
-              <div className="flex flex-col gap-2 sm:flex-row rounded-xl border border-stone-300 bg-white p-4">
-                <input
-                  value={photoCaption}
-                  onChange={(e) => setPhotoCaption(e.target.value)}
-                  placeholder="คำบรรยายภาพถ่าย..."
-                  className="flex-1 rounded-lg border border-stone-300 px-3 py-1.5 text-sm"
-                />
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-stone-300 bg-white p-4">
+                <p className="text-xs text-stone-600">จัดมุมกล้อง ใส่กรอบ ดูตัวอย่าง แล้วเลือกว่าจะบันทึกหรือถ่ายใหม่</p>
                 <button
                   type="button"
-                  onClick={async () => {
-                    await onCapturePhoto(photoCaption);
-                    setStatusMsg('บันทึกภาพถ่ายจากแผนที่โลกเข้าสู่อัลบั้มส่วนตัวแล้ว');
-                  }}
+                  onClick={onOpenPhotoMode}
                   className="inline-flex items-center gap-1.5 rounded-lg bg-stone-900 px-4 py-2 text-xs font-semibold text-white cursor-pointer"
                 >
                   <Camera className="h-3.5 w-3.5" />
-                  <span>ถ่ายภาพฉากปัจจุบัน</span>
+                  <span>เปิดโหมดถ่ายภาพ</span>
                 </button>
               </div>
+              {data.worldState.photos.length === 0 && (
+                <p className="text-xs text-stone-500">ยังไม่มีรูปในอัลบั้ม</p>
+              )}
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {data.worldState.photos.map((ph) => (
                   <figure key={ph.id} className="overflow-hidden rounded-xl border border-stone-300 bg-white">
-                    <img src={ph.dataUrl} alt={ph.caption} className="aspect-video w-full object-cover" />
+                    <img src={ph.dataUrl} alt={ph.caption} className="aspect-video w-full bg-stone-100 object-contain" />
                     <figcaption className="p-3 text-xs">
                       <p className="font-semibold text-stone-900">{ph.caption}</p>
                       <p className="text-stone-500">{ph.islandId} · {ph.weather} · {ph.takenAt.slice(0, 10)}</p>

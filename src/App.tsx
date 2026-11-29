@@ -19,6 +19,7 @@ import {
   advanceWorldClock,
   formatBangkokRealTime,
   formatSimClock,
+  getBangkokMinutes,
   recommendOutfitForWeather,
   type WeatherType,
 } from './logic/worldClock';
@@ -31,6 +32,7 @@ import { CharacterModal } from './components/CharacterModal';
 import { HelpTooltip } from './components/HelpTooltip';
 import { LifestylePanel } from './components/LifestylePanel';
 import { OfflineIndicator, PWAInstallButton } from './components/PWAInstallButton';
+import { PHOTO_LIMIT, PhotoMode } from './components/PhotoMode';
 import { TitleScreen } from './components/TitleScreen';
 import { WorldCanvas, type WorldCanvasHandle } from './components/WorldCanvas';
 import { WorldGuideDrawer } from './components/WorldGuideDrawer';
@@ -72,6 +74,14 @@ export default function App() {
   const [dayCount, setDayCount] = useState<number>(1);
   const [timeScale, setTimeScale] = useState<0 | 1 | 2 | 4 | 8>(1);
   const [paused, setPaused] = useState<boolean>(false);
+  const [bangkokMinutes, setBangkokMinutes] = useState<number>(() => getBangkokMinutes());
+  // The saved clock is read once per load (and again after a restore). Later refreshes must
+  // not rewind the running clock to the last saved value.
+  const clockLoaded = useRef(false);
+
+  const [photoMode, setPhotoMode] = useState(false);
+  const [hidePhotoLabels, setHidePhotoLabels] = useState(true);
+  const [saveError, setSaveError] = useState('');
 
   const canvasRef = useRef<WorldCanvasHandle | null>(null);
 
@@ -83,10 +93,13 @@ export default function App() {
       const boot = (await bootRes.json()) as BootstrapPayload;
       setLoadError('');
       setData(boot);
-      setSimMinutes(boot.worldState.simMinutes);
-      setDayCount(boot.worldState.dayCount);
-      setTimeScale(boot.worldState.timeScale);
-      setPaused(boot.worldState.paused);
+      if (!clockLoaded.current) {
+        clockLoaded.current = true;
+        setSimMinutes(boot.worldState.simMinutes);
+        setDayCount(boot.worldState.dayCount);
+        setTimeScale(boot.worldState.timeScale || 1);
+        setPaused(boot.worldState.paused);
+      }
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : 'Load failed');
     }
@@ -155,7 +168,8 @@ export default function App() {
   useEffect(() => {
     const id = setInterval(() => {
       setBangkokNow(formatBangkokRealTime());
-      if (screenState !== 'playing' || !data) return;
+      setBangkokMinutes(getBangkokMinutes());
+      if (screenState !== 'playing' || !data || data.worldState.settings.clockMode !== 'simulated') return;
       setSimMinutes((prevMin) => {
         const res = advanceWorldClock(
           {
@@ -175,19 +189,83 @@ export default function App() {
     return () => clearInterval(id);
   }, [screenState, data, dayCount, timeScale, paused]);
 
+  /** Saves part of the world. Resolves to an error message, or null on success. */
+  const putWorldPatch = useCallback(async (patch: Partial<WorldStateData>): Promise<string | null> => {
+    try {
+      const res = await apiFetch('/api/world/state', { method: 'PUT', body: JSON.stringify(patch) });
+      if (res.ok) return null;
+      const body = (await res.json().catch(() => ({}))) as { error?: string };
+      return body.error || `บันทึกไม่สำเร็จ (${res.status})`;
+    } catch {
+      return 'ติดต่อเซิร์ฟเวอร์ไม่ได้';
+    }
+  }, []);
+
   const saveWorldPatch = useCallback(
     async (patch: Partial<WorldStateData>) => {
-      if (!data) return;
-      const merged: WorldStateData = { ...data.worldState, ...patch };
-      setData({ ...data, worldState: merged });
-      await apiFetch('/api/world/state', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(patch),
-      });
+      setData((prev) => (prev ? { ...prev, worldState: { ...prev.worldState, ...patch } } : prev));
+      const error = await putWorldPatch(patch);
+      setSaveError(error ? `การเปลี่ยนแปลงล่าสุดยังไม่ถูกบันทึก: ${error}` : '');
     },
-    [data]
+    [putWorldPatch]
   );
+
+  const clockMode = data?.worldState.settings.clockMode ?? 'realtime';
+  const shownMinutes = clockMode === 'realtime' ? bangkokMinutes : simMinutes;
+
+  // Persist the simulated clock now and then, and when the tab is hidden.
+  const clockRef = useRef({ simMinutes, dayCount, timeScale, paused });
+  clockRef.current = { simMinutes, dayCount, timeScale, paused };
+  useEffect(() => {
+    if (screenState !== 'playing' || !authToken || clockMode !== 'simulated') return;
+    const persist = () => {
+      if (clockLoaded.current) putWorldPatch(clockRef.current);
+    };
+    const id = setInterval(persist, 15000);
+    const onHide = () => {
+      if (document.visibilityState === 'hidden') persist();
+    };
+    document.addEventListener('visibilitychange', onHide);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener('visibilitychange', onHide);
+    };
+  }, [screenState, authToken, clockMode, putWorldPatch]);
+
+  /** Choosing a speed or pausing switches to the simulated clock, starting from what is on screen. */
+  const applySimClock = (next: { timeScale: 0 | 1 | 2 | 4 | 8; paused: boolean }) => {
+    if (!data) return;
+    const minutes = shownMinutes;
+    setSimMinutes(minutes);
+    setTimeScale(next.timeScale);
+    setPaused(next.paused);
+    saveWorldPatch({
+      ...next,
+      simMinutes: minutes,
+      dayCount,
+      settings: { ...data.worldState.settings, clockMode: 'simulated' },
+    });
+  };
+
+  const followRealTime = () => {
+    if (!data) return;
+    saveWorldPatch({
+      ...clockRef.current,
+      settings: { ...data.worldState.settings, clockMode: 'realtime' },
+    });
+  };
+
+  const reloadAfterRestore = async () => {
+    clockLoaded.current = false;
+    await refreshData();
+  };
+
+  const openPhotoMode = () => {
+    setActivePanel(null);
+    setPhotoMode(true);
+  };
+
+  const exitPhotoMode = useCallback(() => setPhotoMode(false), []);
 
   const handleWeatherChange = async (weather: WeatherType) => {
     if (!data) return;
@@ -212,11 +290,10 @@ export default function App() {
     });
   };
 
-  const handleCapturePhoto = async (caption: string) => {
-    if (!data) return;
-    const dataUrl = canvasRef.current?.captureSnapshotDataUrl();
-    if (!dataUrl) return;
-    const nextPhotos = [
+  /** The photo only appears in the album after the server has accepted it. */
+  const handleSavePhoto = async (dataUrl: string, caption: string): Promise<string | null> => {
+    if (!data) return 'ยังโหลดข้อมูลไม่เสร็จ';
+    const photos = [
       {
         id: `photo_${Date.now()}`,
         caption,
@@ -226,8 +303,12 @@ export default function App() {
         takenAt: new Date().toISOString(),
       },
       ...data.worldState.photos,
-    ].slice(0, 12);
-    await saveWorldPatch({ photos: nextPhotos });
+    ].slice(0, PHOTO_LIMIT);
+    const error = await putWorldPatch({ photos });
+    if (!error) {
+      setData((prev) => (prev ? { ...prev, worldState: { ...prev.worldState, photos } } : prev));
+    }
+    return error;
   };
 
   const language: UILanguage = data?.worldState.settings.language || titleLanguage;
@@ -275,9 +356,11 @@ export default function App() {
       {/* Isolated full-bleed 2.5D Pixel Canvas */}
       <WorldCanvas
         ref={canvasRef}
-        mode={exploreMode}
+        mode={photoMode ? 'free' : exploreMode}
+        photoMode={photoMode}
+        hideLabels={photoMode && hidePhotoLabels}
         activeIslandId={data.worldState.activeIslandId}
-        simMinutes={simMinutes}
+        simMinutes={shownMinutes}
         weather={data.worldState.weather}
         avatar={data.worldState.avatar}
         companion={data.worldState.companion}
@@ -297,7 +380,9 @@ export default function App() {
       />
 
       {/* World-Matched Perimeter HUD Overlay (pointer-events-none wrapper) */}
-      <div className="pointer-events-none fixed inset-0 z-20 flex flex-col justify-between p-3 md:p-4">
+      <div
+        className={`pointer-events-none fixed inset-0 z-20 flex-col justify-between p-3 md:p-4 ${photoMode ? 'hidden' : 'flex'}`}
+      >
         {/* Top Row: Left Island & Avatar Cluster + Right Clock/Weather Cluster */}
         <div className="flex flex-wrap items-start justify-between gap-2">
           {/* Top-Left Cluster */}
@@ -361,28 +446,33 @@ export default function App() {
             </div>
 
             <span className="font-mono font-semibold tabular-nums">
-              Day {dayCount} {formatSimClock(simMinutes)}
+              {clockMode === 'realtime' ? 'เวลาจริง' : `Day ${dayCount}`} {formatSimClock(shownMinutes)}
             </span>
 
             <button
               type="button"
-              onClick={() => setPaused((p) => !p)}
-              aria-label={paused ? t.playWorld : t.pauseWorld}
+              onClick={() => applySimClock({ timeScale, paused: clockMode === 'realtime' ? true : !paused })}
+              aria-label={paused && clockMode === 'simulated' ? t.playWorld : t.pauseWorld}
               className="rounded border border-stone-300 bg-white p-1 hover:bg-stone-100 cursor-pointer"
             >
-              {paused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
+              {paused && clockMode === 'simulated' ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
             </button>
 
             <select
               aria-label="ความเร็วเวลาโลก"
-              value={timeScale}
-              onChange={(e) => setTimeScale(Number(e.target.value) as 0 | 1 | 2 | 4 | 8)}
+              value={clockMode === 'realtime' ? 'realtime' : timeScale}
+              onChange={(e) =>
+                e.target.value === 'realtime'
+                  ? followRealTime()
+                  : applySimClock({ timeScale: Number(e.target.value) as 1 | 2 | 4 | 8, paused: false })
+              }
               className="rounded border border-stone-300 bg-white px-1.5 py-1 text-[11px] font-medium tabular-nums cursor-pointer"
             >
-              <option value={1}>1x</option>
-              <option value={2}>2x</option>
-              <option value={4}>4x</option>
-              <option value={8}>8x</option>
+              <option value="realtime">เวลาจริง</option>
+              <option value={1}>จำลอง 1x</option>
+              <option value={2}>จำลอง 2x</option>
+              <option value={4}>จำลอง 4x</option>
+              <option value={8}>จำลอง 8x</option>
             </select>
 
             <select
@@ -479,7 +569,7 @@ export default function App() {
 
             <button
               type="button"
-              onClick={() => setActivePanel({ kind: 'lifestyle', subTab: 'photos' })}
+              onClick={openPhotoMode}
               className="inline-flex items-center gap-1 rounded-lg border border-stone-300 bg-white px-2.5 py-2 font-medium hover:bg-stone-100 whitespace-nowrap shrink-0 cursor-pointer"
               aria-label={t.takePhoto}
             >
@@ -538,7 +628,7 @@ export default function App() {
           initialTab={activePanel.subTab}
           onSaveWorld={saveWorldPatch}
           onRefresh={refreshData}
-          onCapturePhoto={handleCapturePhoto}
+          onOpenPhotoMode={openPhotoMode}
           onClose={() => setActivePanel(null)}
         />
       )}
@@ -558,6 +648,7 @@ export default function App() {
           authToken={authToken}
           onRequireAuth={() => setShowAuthModal(true)}
           onRefresh={refreshData}
+          onRestored={reloadAfterRestore}
           onClose={() => setActivePanel(null)}
         />
       )}
@@ -570,6 +661,26 @@ export default function App() {
           onSaveSettings={(settings) => saveWorldPatch({ settings })}
           onClose={() => setActivePanel(null)}
         />
+      )}
+
+      {photoMode && (
+        <PhotoMode
+          canvasRef={canvasRef}
+          photoCount={data.worldState.photos.length}
+          hideLabels={hidePhotoLabels}
+          onHideLabelsChange={setHidePhotoLabels}
+          onSave={handleSavePhoto}
+          onExit={exitPhotoMode}
+        />
+      )}
+
+      {saveError && (
+        <div role="alert" className="fixed left-1/2 top-24 z-50 flex max-w-[92vw] -translate-x-1/2 items-center gap-3 rounded-lg bg-rose-800 px-4 py-2 text-xs text-white shadow-lg">
+          <span>{saveError}</span>
+          <button type="button" onClick={() => setSaveError('')} className="font-bold underline cursor-pointer">
+            ปิด
+          </button>
+        </div>
       )}
 
       {authModal}
