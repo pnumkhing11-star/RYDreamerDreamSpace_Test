@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import {VitePWA} from 'vite-plugin-pwa';
 import fs from 'fs';
 import path from 'path';
-import {defineConfig} from 'vite';
+import {defineConfig, normalizePath} from 'vite';
 
 export default defineConfig(() => {
   return {
@@ -78,6 +78,20 @@ export default defineConfig(() => {
       },
     },
     server: {
+      // The dev server serves files from the project folder, so private data must be denied
+      // explicitly or the database could be downloaded without the passcode.
+      // (Setting `deny` replaces Vite's defaults, so those are repeated here.)
+      fs: {
+        deny: [
+          '.env',
+          '.env.*',
+          '*.{crt,pem}',
+          '**/.git/**',
+          '*.{db,db-shm,db-wal,db-journal,sqlite}',
+          `${normalizePath(path.resolve(__dirname, 'data'))}/**`,
+          ...(process.env.DATA_DIR ? [`${normalizePath(path.resolve(process.env.DATA_DIR))}/**`] : []),
+        ],
+      },
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modify—file watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',
