@@ -70,7 +70,7 @@ export const OfflineIndicator: React.FC = () => {
       className="fixed bottom-20 left-4 z-50 flex items-center gap-2 rounded-lg border border-amber-700 bg-amber-100 px-3 py-1.5 text-xs font-medium text-amber-950 shadow-md"
     >
       <WifiOff className="w-3.5 h-3.5" />
-      <span>โหมดออฟไลน์ — การเปลี่ยนแปลงจะรอซิงค์เมื่อกลับมาออนไลน์</span>
+      <span>ออฟไลน์ — ตอนนี้ยังบันทึกการเปลี่ยนแปลงไม่ได้ (ยังไม่มีระบบรอซิงค์)</span>
     </div>
   );
 };

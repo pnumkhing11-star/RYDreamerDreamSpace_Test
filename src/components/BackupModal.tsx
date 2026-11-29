@@ -1,3 +1,4 @@
+import { apiFetch } from '../api';
 import React, { useState } from 'react';
 import { CheckCircle2, Download, RotateCcw, Save, X } from 'lucide-react';
 import type { BootstrapPayload } from '../types/app';
@@ -35,7 +36,7 @@ export const BackupModal: React.FC<BackupModalProps> = ({
     setBusy(true);
     setMessage('');
     try {
-      const res = await fetch('/api/backups/create', {
+      const res = await apiFetch('/api/backups/create', {
         method: 'POST',
         headers: authHeaders(),
         body: JSON.stringify({ label }),
@@ -57,16 +58,26 @@ export const BackupModal: React.FC<BackupModalProps> = ({
       onRequireAuth();
       return;
     }
+    if (
+      !window.confirm(
+        'กู้คืนจุดนี้หรือไม่?\n\nจะเขียนทับเฉพาะสถานะโลก (อวาตาร์ บ้าน สัตว์เลี้ยง รูปถ่าย การตั้งค่า)\nงานเอเจนซี ตัวละคร ภารกิจ และเหรียญจะไม่เปลี่ยน\nระบบจะสร้างจุดกู้คืนของข้อมูลปัจจุบันให้ก่อน'
+      )
+    ) {
+      return;
+    }
     setBusy(true);
     try {
-      const res = await fetch('/api/backups/restore', {
+      const res = await apiFetch('/api/backups/restore', {
         method: 'POST',
         headers: authHeaders(),
         body: JSON.stringify({ backupId, confirmed: true }),
       });
       if (res.ok) {
-        setMessage(`กู้คืนข้อมูลจาก ${backupId} เรียบร้อยแล้ว`);
+        setMessage(`กู้คืนสถานะโลกจาก ${backupId} เรียบร้อยแล้ว (สร้างจุดกู้คืนก่อนหน้าไว้ให้ด้วย)`);
         await onRefresh();
+      } else {
+        const err = (await res.json()) as { error?: string };
+        setMessage(err.error || 'กู้คืนไม่สำเร็จ');
       }
     } finally {
       setBusy(false);
@@ -78,7 +89,7 @@ export const BackupModal: React.FC<BackupModalProps> = ({
       onRequireAuth();
       return;
     }
-    const res = await fetch('/api/backups/export', { headers: authHeaders() });
+    const res = await apiFetch('/api/backups/export', { headers: authHeaders() });
     if (!res.ok) {
       const err = (await res.json()) as { error?: string };
       setMessage(err.error || 'ไม่สามารถส่งออกข้อมูลได้');
@@ -98,7 +109,7 @@ export const BackupModal: React.FC<BackupModalProps> = ({
       <div className="w-full max-w-2xl rounded-xl border border-stone-300 bg-[#faf6ee] p-6 text-stone-900 shadow-2xl">
         <div className="flex items-start justify-between">
           <div>
-            <p className="text-xs font-medium text-stone-600">ระบบเซฟเดียว (One Active World Save) · กู้คืนได้ทุกจุดที่ตรวจสอบแล้ว</p>
+            <p className="text-xs font-medium text-stone-600">ระบบเซฟเดียว (One Active World Save) · ตอนนี้ปุ่มกู้คืนจะคืนเฉพาะสถานะโลก</p>
             <h2 className="font-display text-xl font-bold">สำรองข้อมูลและกู้คืน (Save & Disaster Recovery)</h2>
           </div>
           <button

@@ -11,6 +11,26 @@ interface SessionRecord {
 
 const activeSessions = new Map<string, SessionRecord>();
 const SESSION_TTL_MS = 1000 * 60 * 60 * 12; // 12 hours
+export const MIN_PASSCODE_LENGTH = 8;
+
+// Brute-force guard. Single-user app, so the counter is global rather than per IP
+// (a spoofable proxy header therefore cannot bypass it).
+const MAX_FAILED_LOGINS = 5;
+const LOCKOUT_MS = 1000 * 60 * 5;
+let failedLogins = 0;
+let lockedUntil = 0;
+
+function registerFailedLogin() {
+  failedLogins += 1;
+  if (failedLogins >= MAX_FAILED_LOGINS) {
+    lockedUntil = Date.now() + LOCKOUT_MS;
+    failedLogins = 0;
+  }
+}
+
+export function revokeSession(token: string) {
+  activeSessions.delete(token);
+}
 
 function hashPasscode(passcode: string, saltHex: string): Buffer {
   return crypto.scryptSync(passcode, Buffer.from(saltHex, 'hex'), 64);
@@ -33,8 +53,8 @@ export function claimInitialPasscode(passcode: string): { ok: boolean; token?: s
   if (status.claimed) {
     return { ok: false, error: 'รหัสผ่านผู้ดูแลถูกตั้งค่าแล้ว กรุณาเข้าสู่ระบบด้วยรหัสผ่านเดิม' };
   }
-  if (!passcode || passcode.trim().length < 4) {
-    return { ok: false, error: 'กรุณาตั้งรหัสผ่านอย่างน้อย 4 ตัวอักษร' };
+  if (!passcode || passcode.trim().length < MIN_PASSCODE_LENGTH) {
+    return { ok: false, error: `กรุณาตั้งรหัสผ่านอย่างน้อย ${MIN_PASSCODE_LENGTH} ตัวอักษร` };
   }
   const saltHex = crypto.randomBytes(16).toString('hex');
   const hashHex = hashPasscode(passcode.trim(), saltHex).toString('hex');
@@ -50,6 +70,10 @@ export function claimInitialPasscode(passcode: string): { ok: boolean; token?: s
 }
 
 export function verifyPasscodeAndLogin(passcode: string): { ok: boolean; token?: string; error?: string } {
+  if (Date.now() < lockedUntil) {
+    const minutes = Math.ceil((lockedUntil - Date.now()) / 60000);
+    return { ok: false, error: `กรอกรหัสผิดหลายครั้งเกินไป กรุณารอประมาณ ${minutes} นาทีแล้วลองใหม่` };
+  }
   const clean = (passcode || '').trim();
   if (!clean) {
     return { ok: false, error: 'กรุณากรอกรหัสผ่าน' };
@@ -61,9 +85,11 @@ export function verifyPasscodeAndLogin(passcode: string): { ok: boolean; token?:
     const a = Buffer.from(clean);
     const b = Buffer.from(envPasscode);
     if (a.length === b.length && crypto.timingSafeEqual(a, b)) {
+      failedLogins = 0;
       writeAuditLog(db, 'user', 'login_success', 'Private', 'ok', 'เข้าสู่ระบบด้วยรหัสผ่านสภาพแวดล้อม');
       return { ok: true, token: issueSessionToken() };
     }
+    registerFailedLogin();
     writeAuditLog(db, 'user', 'login_failed', 'Private', 'denied', 'รหัสผ่านไม่ถูกต้อง');
     return { ok: false, error: 'รหัสผ่านไม่ถูกต้อง' };
   }
@@ -78,9 +104,11 @@ export function verifyPasscodeAndLogin(passcode: string): { ok: boolean; token?:
   const candidate = hashPasscode(clean, parsed.saltHex);
   const stored = Buffer.from(parsed.hashHex, 'hex');
   if (candidate.length === stored.length && crypto.timingSafeEqual(candidate, stored)) {
+    failedLogins = 0;
     writeAuditLog(db, 'user', 'login_success', 'Private', 'ok', 'เข้าสู่ระบบด้วยรหัสผ่านที่บันทึกไว้');
     return { ok: true, token: issueSessionToken() };
   }
+  registerFailedLogin();
   writeAuditLog(db, 'user', 'login_failed', 'Private', 'denied', 'รหัสผ่านไม่ถูกต้อง');
   return { ok: false, error: 'รหัสผ่านไม่ถูกต้อง' };
 }
@@ -108,7 +136,7 @@ export function requireAuth(req: Request, res: Response, next: NextFunction) {
   const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
   if (!isTokenValid(token)) {
     res.status(401).json({
-      error: 'กรุณายืนยันตัวตนด้วยรหัสผ่านก่อนดำเนินการแก้ไขข้อมูลสำคัญของระบบ',
+      error: 'กรุณายืนยันตัวตนด้วยรหัสผ่านก่อนเข้าถึงข้อมูลส่วนตัว',
       authRequired: true,
     });
     return;
@@ -126,7 +154,7 @@ export function getMasterControl(): MasterControlState {
       agencyHalted: false,
       haltedDepartments: [],
       haltedAgents: [],
-      externalAiDisabled: false,
+      externalAiDisabled: true,
       exportsHalted: false,
       dbMutationsHalted: false,
       recoveryMode: false,

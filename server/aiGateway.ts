@@ -32,6 +32,17 @@ export function getAiGatewayStatus(): AiGatewayStatus {
   const mc = getMasterControl();
   const policy = getAiCostPolicy();
   const hasKey = Boolean((process.env.GEMINI_API_KEY || '').trim());
+  const model = getGeminiModel();
+  const verified = Boolean(
+    getDb().prepare("SELECT 1 FROM audit_logs WHERE action = 'gemini_generate_content' LIMIT 1").get()
+  );
+  const mode = mc.externalAiDisabled
+    ? 'Disabled'
+    : !hasKey
+      ? 'Key Required'
+      : verified
+        ? 'Connected'
+        : 'Key Set (Untested)';
   return {
     geminiKeyConfigured: hasKey,
     externalAiDisabled: mc.externalAiDisabled,
@@ -41,9 +52,9 @@ export function getAiGatewayStatus(): AiGatewayStatus {
     freeProviders: [
       {
         id: 'gemini_connected',
-        name: 'Gemini API (gemini-4-hydrogen)',
-        mode: hasKey && !mc.externalAiDisabled ? 'Connected' : 'Standby / Key Required',
-        note: 'เชื่อมต่อตรงจากเซิร์ฟเวอร์เมื่อมี GEMINI_API_KEY',
+        name: `Gemini API (${model})`,
+        mode,
+        note: 'ปิดไว้เป็นค่าเริ่มต้น ค่าใช้จ่ายและโควตาขึ้นกับบัญชี Google ของคุณ ระบบตรวจสอบแทนไม่ได้',
       },
       {
         id: 'manual_chatgpt_free',
@@ -67,6 +78,11 @@ export function getAiGatewayStatus(): AiGatewayStatus {
   };
 }
 
+/** Not verified against a live API key yet, so it can be overridden without editing code. */
+export function getGeminiModel(): string {
+  return (process.env.GEMINI_MODEL || '').trim() || 'gemini-4-hydrogen';
+}
+
 export async function executeTaskViaGateway(params: {
   taskId: string;
   departmentId: string;
@@ -87,7 +103,7 @@ export async function executeTaskViaGateway(params: {
     policy,
     masterControl,
     departmentId: params.departmentId,
-    isPaidModel: false, // Free-first default uses gemini-4-hydrogen
+    isPaidModel: false, // Unknown to the app; guarded by the opt-in switch and per-send consent
     estimatedCostUsd: 0,
     hasServerApiKey,
     classification: params.classification,
@@ -95,6 +111,12 @@ export async function executeTaskViaGateway(params: {
   });
 
   const db = getDb();
+
+  // The app cannot verify the pricing or quota behind the user's key, so every send needs consent.
+  if (permission.allowed && !params.externalTransmissionApproved) {
+    permission.allowed = false;
+    permission.reason = 'ยังไม่ได้ยืนยันการส่งข้อมูลไป AI ภายนอกสำหรับงานนี้ จึงเตรียมชุดคำสั่งให้คัดลอกแทน';
+  }
 
   if (!permission.allowed) {
     writeAuditLog(
@@ -124,7 +146,7 @@ export async function executeTaskViaGateway(params: {
     });
 
     const response = await ai.models.generateContent({
-      model: 'gemini-4-hydrogen',
+      model: getGeminiModel(),
       contents: params.promptBundle,
       config: {
         systemInstruction:
@@ -148,7 +170,7 @@ export async function executeTaskViaGateway(params: {
       'gemini_generate_content',
       params.classification,
       'connected',
-      `ประมวลผลคำสั่ง ${params.taskId} ผ่าน gemini-4-hydrogen สำเร็จ`
+      `ประมวลผลคำสั่ง ${params.taskId} ผ่าน ${getGeminiModel()} สำเร็จ`
     );
 
     return {

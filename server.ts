@@ -4,18 +4,17 @@ import fs from 'node:fs';
 import { createServer as createViteServer } from 'vite';
 import 'dotenv/config';
 import { getDb } from './server/db';
-import { apiRouter } from './server/routes';
+import { createApiApp } from './server/app';
 
-const PORT = 3000;
+const PORT = Number(process.env.PORT) || 3000;
+// Set HOST=127.0.0.1 to keep the app reachable from this computer only.
+const HOST = process.env.HOST || '0.0.0.0';
 
 async function startServer() {
   // Initialize SQLite database & seed deterministic world on boot
   getDb();
 
-  const app = express();
-  app.use(express.json({ limit: '5mb' }));
-
-  app.use('/api', apiRouter);
+  const app = createApiApp();
 
   if (process.env.NODE_ENV !== 'production') {
     const vite = await createViteServer({
@@ -36,8 +35,8 @@ async function startServer() {
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`RYDreamer's Dream Spaces server listening on http://0.0.0.0:${PORT}`);
+  app.listen(PORT, HOST, () => {
+    console.log(`RYDreamer's Dream Spaces server listening on http://${HOST}:${PORT}`);
   });
 }
 

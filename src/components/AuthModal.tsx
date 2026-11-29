@@ -67,7 +67,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             ? configuredViaEnv
               ? 'กรอกรหัสผ่านจากสภาพแวดล้อม (AGENCY_ADMIN_PASSCODE) เพื่อเข้าถึงคำสั่งจริงของ AI Agency และการสำรองข้อมูล'
               : 'กรอกรหัสผ่านส่วนตัวของคุณเพื่อเข้าถึงคำสั่งจริงของ AI Agency, ศูนย์ควบคุมหลัก และการสำรองข้อมูล'
-            : 'ตั้งรหัสผ่านส่วนตัว (อย่างน้อย 4 ตัวอักษร) เพื่อปกป้องไฟล์จริง คำสั่ง AI Agency และสวิตช์หยุดฉุกเฉิน ระบบจะเก็บรหัสแบบเข้ารหัสทางเดียวบนเซิร์ฟเวอร์'}
+            : 'คุณกำลังสร้างรหัสผ่านใหม่ (อย่างน้อย 8 ตัวอักษร) ใช้เปิดโลกและข้อมูลส่วนตัวทั้งหมด กรุณาจดเก็บไว้เอง ระบบเก็บแบบเข้ารหัสทางเดียว จึงเปิดดูรหัสเดิมไม่ได้'}
         </p>
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-3">
@@ -82,12 +82,23 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 type="password"
                 value={passcode}
                 onChange={(e) => setPasscode(e.target.value)}
-                placeholder="อย่างน้อย 4 ตัวอักษร"
+                placeholder={claimed ? 'รหัสผ่านของคุณ' : 'อย่างน้อย 8 ตัวอักษร'}
                 autoFocus
                 className="w-full rounded-lg border border-stone-300 bg-white py-2 pl-9 pr-3 text-sm text-stone-900 focus:border-amber-700 focus:outline-none"
               />
             </div>
           </div>
+
+          {claimed && (
+            <details className="text-xs text-stone-700">
+              <summary className="cursor-pointer font-semibold">ลืมรหัสผ่าน หรือไม่รู้ว่ารหัสคืออะไร?</summary>
+              <p className="mt-1.5 leading-relaxed">
+                {configuredViaEnv
+                  ? 'ตอนนี้รหัสมาจากค่า AGENCY_ADMIN_PASSCODE ในหน้า Secrets หรือไฟล์ .env ของเซิร์ฟเวอร์ ให้เปลี่ยนค่าตรงนั้นแล้วเปิดเซิร์ฟเวอร์ใหม่'
+                  : 'บนเครื่องที่รันเซิร์ฟเวอร์ ให้พิมพ์ npm run reset-passcode -- --confirm แล้วเปิดเซิร์ฟเวอร์ใหม่ ระบบจะสำรองฐานข้อมูลก่อนและล้างเฉพาะรหัสผ่าน ถ้าใช้บริการที่พิมพ์คำสั่งไม่ได้ ให้ตั้งค่า AGENCY_ADMIN_PASSCODE ในหน้า Secrets แทน'}
+              </p>
+            </details>
+          )}
 
           {error && (
             <p role="alert" className="rounded-md bg-rose-100 px-3 py-2 text-xs font-medium text-rose-900">

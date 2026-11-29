@@ -1,3 +1,4 @@
+import { apiFetch } from '../api';
 import React, { useState } from 'react';
 import { Camera, CheckCircle2, Dices, Fish, Home, ListTodo, PawPrint, RotateCcw, Shirt, Sparkles, X } from 'lucide-react';
 import { WARDROBE_OUTFITS } from '../data/worldSeed';
@@ -57,7 +58,7 @@ export const LifestylePanel: React.FC<LifestylePanelProps> = ({
 
   const handleAddTodo = async (e: React.FormEvent) => {
     e.preventDefault();
-    const res = await fetch('/api/todos', {
+    const res = await apiFetch('/api/todos', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -75,7 +76,7 @@ export const LifestylePanel: React.FC<LifestylePanelProps> = ({
   };
 
   const handleCompleteTodo = async (todoId: string, type: string) => {
-    const res = await fetch(`/api/todos/${todoId}/complete`, {
+    const res = await apiFetch(`/api/todos/${todoId}/complete`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -123,7 +124,7 @@ export const LifestylePanel: React.FC<LifestylePanelProps> = ({
   const handleApproveBuild = async () => {
     const prop = data.worldState.homeBlueprint.pendingProposal;
     if (!prop) return;
-    const spendRes = await fetch('/api/economy/purchase', {
+    const spendRes = await apiFetch('/api/economy/purchase', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -196,7 +197,7 @@ export const LifestylePanel: React.FC<LifestylePanelProps> = ({
     if (roll >= 4) {
       setDiceOutcome(`ทอยได้ ${roll} แต้ม (ชนะ!) · สนุกกับเหรียญสมมติล้วนๆ`);
     } else {
-      const res = await fetch('/api/economy/purchase', {
+      const res = await apiFetch('/api/economy/purchase', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ itemName: 'มินิเกมลูกเต๋า (จำกัดวงเงิน 20)', cost: 20, toLedger: 'federation_treasury' }),

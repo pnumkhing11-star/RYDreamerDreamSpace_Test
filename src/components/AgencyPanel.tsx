@@ -1,3 +1,4 @@
+import { apiFetch } from '../api';
 import React, { useEffect, useState } from 'react';
 import {
   AlertTriangle,
@@ -70,7 +71,7 @@ export const AgencyPanel: React.FC<AgencyPanelProps> = ({
 
   useEffect(() => {
     if (tab === 'observatory') {
-      fetch('/api/health')
+      apiFetch('/api/health')
         .then((r) => r.json())
         .then((d) => setHealth(d))
         .catch(() => {});
@@ -92,7 +93,7 @@ export const AgencyPanel: React.FC<AgencyPanelProps> = ({
     setBusy(true);
     setStatusMessage('');
     try {
-      const res = await fetch('/api/agency/tasks', {
+      const res = await apiFetch('/api/agency/tasks', {
         method: 'POST',
         headers: authHeaders(),
         body: JSON.stringify({
@@ -123,14 +124,21 @@ export const AgencyPanel: React.FC<AgencyPanelProps> = ({
       onRequireAuth();
       return;
     }
+    // Ask before anything can leave this machine. Cancelling still prepares a manual handoff.
+    const canSendExternally = data.aiGateway.geminiKeyConfigured && !data.aiGateway.externalAiDisabled;
+    const approved =
+      canSendExternally &&
+      window.confirm(
+        `ส่งงานนี้ (ระดับข้อมูล ${cls}) ไปยัง Gemini API หรือไม่?\n\nข้อมูลจะออกจากเครื่องของคุณ และอาจมีค่าใช้จ่ายตามบัญชี Google ของคุณ\nกด "ยกเลิก" เพื่อใช้วิธีคัดลอกคำสั่งเองแทน`
+      );
     setBusy(true);
     setStatusMessage('');
     try {
-      const res = await fetch(`/api/agency/tasks/${taskId}/execute`, {
+      const res = await apiFetch(`/api/agency/tasks/${taskId}/execute`, {
         method: 'POST',
         headers: authHeaders(),
         body: JSON.stringify({
-          externalTransmissionApproved: cls !== 'Confidential' && cls !== 'Restricted',
+          externalTransmissionApproved: approved,
         }),
       });
       const json = (await res.json()) as { message?: string; error?: string };
@@ -150,7 +158,7 @@ export const AgencyPanel: React.FC<AgencyPanelProps> = ({
     if (!text.trim()) return;
     setBusy(true);
     try {
-      const res = await fetch(`/api/agency/tasks/${taskId}/import-result`, {
+      const res = await apiFetch(`/api/agency/tasks/${taskId}/import-result`, {
         method: 'POST',
         headers: authHeaders(),
         body: JSON.stringify({ resultText: text }),
@@ -175,7 +183,7 @@ export const AgencyPanel: React.FC<AgencyPanelProps> = ({
     }
     setBusy(true);
     try {
-      const res = await fetch(`/api/agency/tasks/${taskId}/qa`, {
+      const res = await apiFetch(`/api/agency/tasks/${taskId}/qa`, {
         method: 'POST',
         headers: authHeaders(),
         body: JSON.stringify({ action }),
@@ -197,7 +205,7 @@ export const AgencyPanel: React.FC<AgencyPanelProps> = ({
     }
     setBusy(true);
     try {
-      const res = await fetch('/api/agency/archive', {
+      const res = await apiFetch('/api/agency/archive', {
         method: 'POST',
         headers: authHeaders(),
         body: JSON.stringify({
@@ -227,7 +235,7 @@ export const AgencyPanel: React.FC<AgencyPanelProps> = ({
       return;
     }
     const nextVal = !data.masterControl[key];
-    const res = await fetch('/api/security/master-control', {
+    const res = await apiFetch('/api/security/master-control', {
       method: 'PUT',
       headers: authHeaders(),
       body: JSON.stringify({ [key]: nextVal }),

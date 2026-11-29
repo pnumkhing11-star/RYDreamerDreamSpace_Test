@@ -26,7 +26,8 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Enter' || e.key === ' ') {
         const tag = (e.target as HTMLElement)?.tagName;
-        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON') return;
+        if (document.querySelector('[role="dialog"]')) return;
         e.preventDefault();
         onStart();
       }
@@ -106,11 +107,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               onClick={onOpenAuth}
               className="rounded-lg border border-stone-400 bg-[#faf6ee]/95 px-4 py-3 text-sm font-medium text-stone-800 hover:bg-stone-200 transition-colors whitespace-nowrap cursor-pointer"
             >
-              {authenticated
-                ? 'ปลดล็อกสิทธิ์เอเจนซีแล้ว'
-                : authClaimed
-                  ? 'ปลดล็อกรหัสผ่านเอเจนซี'
-                  : 'ตั้งรหัสผ่านเอเจนซีครั้งแรก'}
+              {authenticated ? 'ปลดล็อกแล้ว' : authClaimed ? 'ปลดล็อกด้วยรหัสผ่าน' : 'ตั้งรหัสผ่านครั้งแรก'}
             </button>
           </div>
         </div>

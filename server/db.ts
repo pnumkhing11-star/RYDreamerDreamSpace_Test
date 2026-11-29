@@ -3,7 +3,7 @@ import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { BUSINESS_CASES_SEED, DEPARTMENTS, SEED_CHARACTERS } from '../src/data/worldSeed';
 
-const DATA_DIR = path.resolve(process.cwd(), 'data');
+const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(process.cwd(), 'data'));
 const BACKUP_DIR = path.join(DATA_DIR, 'backups');
 const DB_PATH = path.join(DATA_DIR, 'rydreamer.db');
 
@@ -214,7 +214,7 @@ function seedInitialData(db: DatabaseSync) {
       agencyHalted: false,
       haltedDepartments: [],
       haltedAgents: [],
-      externalAiDisabled: false,
+      externalAiDisabled: true,
       exportsHalted: false,
       dbMutationsHalted: false,
       recoveryMode: false,
@@ -231,6 +231,17 @@ function seedInitialData(db: DatabaseSync) {
     }),
     now
   );
+
+  // One-time migration: saves created before external AI became opt-in had it enabled by default.
+  const optInDone = db.prepare("SELECT 1 FROM system_meta WHERE key = 'migration_external_ai_opt_in'").get();
+  if (!optInDone) {
+    const row = db.prepare("SELECT value FROM system_meta WHERE key = 'master_control'").get() as { value: string };
+    db.prepare("UPDATE system_meta SET value = ?, updated_at = ? WHERE key = 'master_control'").run(
+      JSON.stringify({ ...JSON.parse(row.value), externalAiDisabled: true }),
+      now
+    );
+    ensureMeta.run('migration_external_ai_opt_in', 'done', now);
+  }
 
   // Departments
   const insDept = db.prepare(

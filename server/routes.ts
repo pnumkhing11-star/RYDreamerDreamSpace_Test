@@ -11,6 +11,7 @@ import {
   getMasterControl,
   isTokenValid,
   requireAuth,
+  revokeSession,
   verifyPasscodeAndLogin,
 } from './security';
 import { executeTaskViaGateway, getAiGatewayStatus } from './aiGateway';
@@ -76,6 +77,15 @@ apiRouter.post('/auth/login', (req: Request, res: Response) => {
     return;
   }
   res.json({ token: result.token });
+});
+
+// Everything registered below this line holds private data and requires a valid session.
+// New routes must go below it; server/api.test.ts checks every route.
+apiRouter.use(requireAuth);
+
+apiRouter.post('/auth/logout', (req: Request, res: Response) => {
+  revokeSession(getBearerToken(req));
+  res.json({ ok: true });
 });
 
 apiRouter.get('/health', (_req: Request, res: Response) => {
@@ -203,7 +213,7 @@ apiRouter.put('/world/state', enforceNotDbHalted, (req: Request, res: Response) 
 });
 
 // --- Agency Operational Routes ---
-apiRouter.post('/agency/tasks', requireAuth, enforceNotDbHalted, (req: Request, res: Response) => {
+apiRouter.post('/agency/tasks', enforceNotDbHalted, (req: Request, res: Response) => {
   const mc = getMasterControl();
   if (mc.agencyHalted) {
     res.status(423).json({ error: 'เอเจนซีถูกหยุดการทำงานชั่วคราวโดยศูนย์ควบคุมหลัก' });
@@ -266,7 +276,7 @@ apiRouter.post('/agency/tasks', requireAuth, enforceNotDbHalted, (req: Request, 
   res.status(201).json({ id, status: initialStatus, routing, promptBundle });
 });
 
-apiRouter.post('/agency/tasks/:id/execute', requireAuth, enforceNotDbHalted, async (req: Request, res: Response) => {
+apiRouter.post('/agency/tasks/:id/execute', enforceNotDbHalted, async (req: Request, res: Response) => {
   const { id } = req.params;
   const { externalTransmissionApproved } = req.body as { externalTransmissionApproved?: boolean };
   const db = getDb();
@@ -295,7 +305,7 @@ apiRouter.post('/agency/tasks/:id/execute', requireAuth, enforceNotDbHalted, asy
   res.json(execRes);
 });
 
-apiRouter.post('/agency/tasks/:id/import-result', requireAuth, enforceNotDbHalted, (req: Request, res: Response) => {
+apiRouter.post('/agency/tasks/:id/import-result', enforceNotDbHalted, (req: Request, res: Response) => {
   const { id } = req.params;
   const { resultText } = req.body as { resultText?: string };
   if (!resultText || !resultText.trim()) {
@@ -313,7 +323,7 @@ apiRouter.post('/agency/tasks/:id/import-result', requireAuth, enforceNotDbHalte
   res.json({ ok: true });
 });
 
-apiRouter.post('/agency/tasks/:id/qa', requireAuth, enforceNotDbHalted, (req: Request, res: Response) => {
+apiRouter.post('/agency/tasks/:id/qa', enforceNotDbHalted, (req: Request, res: Response) => {
   const { id } = req.params;
   const { action } = req.body as {
     action?: 'pass_worker' | 'pass_expert' | 'pass_tech' | 'user_accept' | 'request_revision';
@@ -337,7 +347,7 @@ apiRouter.post('/agency/tasks/:id/qa', requireAuth, enforceNotDbHalted, (req: Re
   res.json(resQa);
 });
 
-apiRouter.post('/agency/archive', requireAuth, enforceNotDbHalted, (req: Request, res: Response) => {
+apiRouter.post('/agency/archive', enforceNotDbHalted, (req: Request, res: Response) => {
   const { name, category, classification, contentText, taskId } = req.body as {
     name?: string;
     category?: string;
@@ -377,7 +387,7 @@ apiRouter.post('/agency/archive', requireAuth, enforceNotDbHalted, (req: Request
   res.status(201).json({ id, version: nextVersion });
 });
 
-apiRouter.get('/agency/archive/:id/download', requireAuth, (req: Request, res: Response) => {
+apiRouter.get('/agency/archive/:id/download', (req: Request, res: Response) => {
   const mc = getMasterControl();
   if (mc.exportsHalted) {
     res.status(423).json({ error: 'การส่งออกไฟล์ถูกระงับโดยศูนย์ควบคุมหลัก' });
@@ -394,7 +404,7 @@ apiRouter.get('/agency/archive/:id/download', requireAuth, (req: Request, res: R
 });
 
 // --- Master Control & Backups ---
-apiRouter.put('/security/master-control', requireAuth, (req: Request, res: Response) => {
+apiRouter.put('/security/master-control', (req: Request, res: Response) => {
   const next = req.body as Partial<MasterControlState>;
   const current = getMasterControl();
   const merged: MasterControlState = {
@@ -416,17 +426,12 @@ apiRouter.put('/security/master-control', requireAuth, (req: Request, res: Respo
   res.json(merged);
 });
 
-apiRouter.post('/backups/create', requireAuth, (req: Request, res: Response) => {
-  const { label } = req.body as { label?: string };
+function writeVerifiedBackup(label: string): { id: string; verified: boolean; sizeBytes: number } {
   const db = getDb();
   const { BACKUP_DIR } = getDataDirs();
-  const id = `bak_${Date.now()}`;
+  const id = `bak_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`;
   const safeFile = `${id}.json`;
-  const targetPath = path.resolve(BACKUP_DIR, safeFile);
-  if (!targetPath.startsWith(BACKUP_DIR + path.sep)) {
-    res.status(400).json({ error: 'Invalid backup path' });
-    return;
-  }
+  const targetPath = path.join(BACKUP_DIR, safeFile);
 
   const snapshot = {
     createdAt: new Date().toISOString(),
@@ -448,17 +453,22 @@ apiRouter.post('/backups/create', requireAuth, (req: Request, res: Response) => 
 
   db.prepare('INSERT INTO backups (id, label, file_path, size_bytes, verified, created_at) VALUES (?, ?, ?, ?, ?, ?)').run(
     id,
-    (label || 'สำรองข้อมูลด้วยตนเอง').trim(),
+    label,
     safeFile,
     Buffer.byteLength(payload, 'utf8'),
     isVerified ? 1 : 0,
     snapshot.createdAt
   );
   writeAuditLog(db, 'user', 'create_backup', 'Restricted', isVerified ? 'ok' : 'failed', `สร้างจุดกู้คืน ${id}`);
-  res.status(201).json({ id, verified: isVerified, sizeBytes: Buffer.byteLength(payload, 'utf8') });
+  return { id, verified: isVerified, sizeBytes: Buffer.byteLength(payload, 'utf8') };
+}
+
+apiRouter.post('/backups/create', (req: Request, res: Response) => {
+  const { label } = req.body as { label?: string };
+  res.status(201).json(writeVerifiedBackup((label || 'สำรองข้อมูลด้วยตนเอง').trim()));
 });
 
-apiRouter.post('/backups/restore', requireAuth, (req: Request, res: Response) => {
+apiRouter.post('/backups/restore', (req: Request, res: Response) => {
   const { backupId, confirmed } = req.body as { backupId?: string; confirmed?: boolean };
   if (!confirmed) {
     res.status(400).json({ error: 'การกู้คืนฐานข้อมูลต้องได้รับการยืนยันอย่างชัดเจนจากผู้ใช้' });
@@ -481,6 +491,11 @@ apiRouter.post('/backups/restore', requireAuth, (req: Request, res: Response) =>
   const snapshot = JSON.parse(fs.readFileSync(targetPath, 'utf8')) as {
     worldState: Record<string, unknown>;
   };
+  const checkpoint = writeVerifiedBackup(`จุดกู้คืนอัตโนมัติก่อนกู้ ${backupId}`);
+  if (!checkpoint.verified) {
+    res.status(500).json({ error: 'สร้างจุดกู้คืนก่อนกู้ข้อมูลไม่สำเร็จ จึงยกเลิกการกู้คืนเพื่อความปลอดภัย' });
+    return;
+  }
   if (snapshot.worldState) {
     const ws = snapshot.worldState;
     db.prepare(`
@@ -507,10 +522,10 @@ apiRouter.post('/backups/restore', requireAuth, (req: Request, res: Response) =>
     );
   }
   writeAuditLog(db, 'user', 'restore_backup', 'Restricted', 'ok', `กู้คืนจาก ${backupId}`);
-  res.json({ ok: true });
+  res.json({ ok: true, preRestoreBackupId: checkpoint.id });
 });
 
-apiRouter.get('/backups/export', requireAuth, (_req: Request, res: Response) => {
+apiRouter.get('/backups/export', (_req: Request, res: Response) => {
   const mc = getMasterControl();
   if (mc.exportsHalted) {
     res.status(423).json({ error: 'การส่งออกถูกระงับโดยศูนย์ควบคุมหลัก' });
@@ -529,7 +544,7 @@ apiRouter.get('/backups/export', requireAuth, (_req: Request, res: Response) => 
 });
 
 // --- Characters, Fandom Studio & Memories ---
-apiRouter.post('/characters/import-fandom', requireAuth, enforceNotDbHalted, (req: Request, res: Response) => {
+apiRouter.post('/characters/import-fandom', enforceNotDbHalted, (req: Request, res: Response) => {
   const body = req.body as {
     name?: string;
     sourceUniverse?: string;
@@ -720,7 +735,7 @@ apiRouter.post('/memories/propose', enforceNotDbHalted, (req: Request, res: Resp
   res.status(201).json(mem);
 });
 
-apiRouter.post('/memories/:id/approve', requireAuth, enforceNotDbHalted, (req: Request, res: Response) => {
+apiRouter.post('/memories/:id/approve', enforceNotDbHalted, (req: Request, res: Response) => {
   const { approve } = req.body as { approve: boolean };
   const db = getDb();
   if (approve) {

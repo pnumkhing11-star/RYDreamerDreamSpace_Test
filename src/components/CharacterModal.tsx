@@ -1,3 +1,4 @@
+import { apiFetch } from '../api';
 import React, { useState } from 'react';
 import { BookOpen, Check, Heart, Plus, Sparkles, UserCheck, Users, X } from 'lucide-react';
 import { GENERATED_MEDIA, ISLANDS } from '../data/worldSeed';
@@ -65,7 +66,7 @@ export const CharacterModal: React.FC<CharacterModalProps> = ({
   ) => {
     if (!selected) return;
     setFeedback('');
-    const res = await fetch(`/api/characters/${selected.id}/interact`, {
+    const res = await apiFetch(`/api/characters/${selected.id}/interact`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -99,7 +100,7 @@ export const CharacterModal: React.FC<CharacterModalProps> = ({
   const handleProposeMemory = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selected || !memContent.trim()) return;
-    const res = await fetch('/api/memories/propose', {
+    const res = await apiFetch('/api/memories/propose', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -121,7 +122,7 @@ export const CharacterModal: React.FC<CharacterModalProps> = ({
       onRequireAuth();
       return;
     }
-    const res = await fetch(`/api/memories/${memId}/approve`, {
+    const res = await apiFetch(`/api/memories/${memId}/approve`, {
       method: 'POST',
       headers: authHeaders(),
       body: JSON.stringify({ approve }),
@@ -135,7 +136,7 @@ export const CharacterModal: React.FC<CharacterModalProps> = ({
       onRequireAuth();
       return;
     }
-    const res = await fetch('/api/characters/import-fandom', {
+    const res = await apiFetch('/api/characters/import-fandom', {
       method: 'POST',
       headers: authHeaders(),
       body: JSON.stringify({

@@ -1,3 +1,4 @@
+import { apiFetch, setApiToken, setUnauthorizedHandler } from './api';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Briefcase,
@@ -47,7 +48,10 @@ export default function App() {
   const autostart =
     typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('autostart') === '1';
 
-  const [screenState, setScreenState] = useState<'title' | 'playing'>(autostart ? 'playing' : 'title');
+  const [screenState, setScreenState] = useState<'title' | 'playing'>('title');
+  // ?autostart=1 skips the title screen, but only after the passcode is verified.
+  const enterAfterAuth = useRef(autostart);
+  const [titleLanguage, setTitleLanguage] = useState<UILanguage>('th');
   const [data, setData] = useState<BootstrapPayload | null>(null);
   const [loadError, setLoadError] = useState<string>('');
   const [exploreMode, setExploreMode] = useState<'free' | 'avatar'>('free');
@@ -73,27 +77,75 @@ export default function App() {
 
   const refreshData = useCallback(async () => {
     try {
-      const [bootRes, authRes] = await Promise.all([fetch('/api/bootstrap'), fetch('/api/auth/status')]);
+      const bootRes = await apiFetch('/api/bootstrap');
+      if (bootRes.status === 401) return;
       if (!bootRes.ok) throw new Error('ไม่สามารถโหลดข้อมูลโลกได้');
       const boot = (await bootRes.json()) as BootstrapPayload;
+      setLoadError('');
       setData(boot);
       setSimMinutes(boot.worldState.simMinutes);
       setDayCount(boot.worldState.dayCount);
       setTimeScale(boot.worldState.timeScale);
       setPaused(boot.worldState.paused);
+    } catch (err) {
+      setLoadError(err instanceof Error ? err.message : 'Load failed');
+    }
+  }, []);
 
-      if (authRes.ok) {
-        const authJson = (await authRes.json()) as { claimed: boolean; configuredViaEnv: boolean };
-        setAuthStatus(authJson);
-      }
+  // Only the passcode status is public. World data loads after the passcode is verified.
+  const loadAuthStatus = useCallback(async () => {
+    try {
+      const res = await apiFetch('/api/auth/status');
+      if (!res.ok) throw new Error('ไม่สามารถติดต่อเซิร์ฟเวอร์ได้');
+      setAuthStatus((await res.json()) as { claimed: boolean; configuredViaEnv: boolean });
+      setLoadError('');
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : 'Load failed');
     }
   }, []);
 
   useEffect(() => {
-    refreshData();
-  }, [refreshData]);
+    loadAuthStatus();
+  }, [loadAuthStatus]);
+
+  useEffect(() => {
+    setUnauthorizedHandler(() => {
+      // Session expired or the server restarted: ask for the passcode again.
+      setApiToken(null);
+      setAuthToken(null);
+      setShowAuthModal(true);
+    });
+  }, []);
+
+  const handleAuthSuccess = async (token: string) => {
+    setApiToken(token);
+    setAuthToken(token);
+    setAuthStatus((s) => ({ ...s, claimed: true }));
+    setShowAuthModal(false);
+    await refreshData();
+    if (enterAfterAuth.current) {
+      enterAfterAuth.current = false;
+      setScreenState('playing');
+    }
+  };
+
+  const handleStart = () => {
+    if (authToken && data) {
+      setScreenState('playing');
+      return;
+    }
+    enterAfterAuth.current = true;
+    setShowAuthModal(true);
+  };
+
+  const authModal = showAuthModal && (
+    <AuthModal
+      claimed={authStatus.claimed}
+      configuredViaEnv={authStatus.configuredViaEnv}
+      onSuccess={handleAuthSuccess}
+      onClose={() => setShowAuthModal(false)}
+    />
+  );
 
   useEffect(() => {
     document.body.dataset.state = screenState;
@@ -128,7 +180,7 @@ export default function App() {
       if (!data) return;
       const merged: WorldStateData = { ...data.worldState, ...patch };
       setData({ ...data, worldState: merged });
-      await fetch('/api/world/state', {
+      await apiFetch('/api/world/state', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(patch),
@@ -178,7 +230,7 @@ export default function App() {
     await saveWorldPatch({ photos: nextPhotos });
   };
 
-  const language: UILanguage = data?.worldState.settings.language || 'th';
+  const language: UILanguage = data?.worldState.settings.language || titleLanguage;
   const t = TRANSLATIONS[language];
 
   if (loadError) {
@@ -187,7 +239,7 @@ export default function App() {
         <p className="text-base font-semibold">{loadError}</p>
         <button
           type="button"
-          onClick={refreshData}
+          onClick={() => (authToken ? refreshData() : loadAuthStatus())}
           className="mt-3 rounded-lg bg-stone-900 px-4 py-2 text-sm text-white cursor-pointer"
         >
           ลองใหม่อีกครั้ง
@@ -196,37 +248,21 @@ export default function App() {
     );
   }
 
-  if (!data) {
-    return (
-      <div className="flex h-screen w-screen items-center justify-center bg-[#faf6ee] text-sm font-medium text-stone-700">
-        กำลังปลุกหมู่เกาะลอยฟ้าและฐานข้อมูล...
-      </div>
-    );
-  }
-
-  if (screenState === 'title') {
+  if (screenState === 'title' || !data) {
     return (
       <>
         <TitleScreen
           language={language}
-          onChangeLanguage={(lang) => saveWorldPatch({ settings: { ...data.worldState.settings, language: lang } })}
-          onStart={() => setScreenState('playing')}
+          onChangeLanguage={(lang) => {
+            setTitleLanguage(lang);
+            if (data) saveWorldPatch({ settings: { ...data.worldState.settings, language: lang } });
+          }}
+          onStart={handleStart}
           authClaimed={authStatus.claimed}
           authenticated={Boolean(authToken)}
           onOpenAuth={() => setShowAuthModal(true)}
         />
-        {showAuthModal && (
-          <AuthModal
-            claimed={authStatus.claimed}
-            configuredViaEnv={authStatus.configuredViaEnv}
-            onSuccess={(token) => {
-              setAuthToken(token);
-              setAuthStatus((s) => ({ ...s, claimed: true }));
-              setShowAuthModal(false);
-            }}
-            onClose={() => setShowAuthModal(false)}
-          />
-        )}
+        {authModal}
         <OfflineIndicator />
       </>
     );
@@ -536,18 +572,7 @@ export default function App() {
         />
       )}
 
-      {showAuthModal && (
-        <AuthModal
-          claimed={authStatus.claimed}
-          configuredViaEnv={authStatus.configuredViaEnv}
-          onSuccess={(token) => {
-            setAuthToken(token);
-            setAuthStatus((s) => ({ ...s, claimed: true }));
-            setShowAuthModal(false);
-          }}
-          onClose={() => setShowAuthModal(false)}
-        />
-      )}
+      {authModal}
 
       <OfflineIndicator />
     </div>

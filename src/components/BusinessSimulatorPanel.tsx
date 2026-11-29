@@ -1,3 +1,4 @@
+import { apiFetch } from '../api';
 import React, { useState } from 'react';
 import { BarChart3, Lock, MessageSquareHeart, TrendingUp, X } from 'lucide-react';
 import type { CampaignResult } from '../logic/economyAndSim';
@@ -44,7 +45,7 @@ export const BusinessSimulatorPanel: React.FC<BusinessSimulatorPanelProps> = ({
 
   const handleRunCampaign = async (e: React.FormEvent) => {
     e.preventDefault();
-    const res = await fetch('/api/business/campaign', {
+    const res = await apiFetch('/api/business/campaign', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -70,7 +71,7 @@ export const BusinessSimulatorPanel: React.FC<BusinessSimulatorPanelProps> = ({
       return;
     }
     setCaseError('');
-    const res = await fetch(`/api/business/cases/${activeCase.id}/submit`, {
+    const res = await apiFetch(`/api/business/cases/${activeCase.id}/submit`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

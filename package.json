@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
+    "reset-passcode": "tsx scripts/reset-passcode.ts",
     "test": "tsx --test src/logic/*.test.ts server/*.test.ts"
   },
   "dependencies": {
